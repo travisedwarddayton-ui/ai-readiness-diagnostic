@@ -84,3 +84,63 @@ Live. Free diagnostic at **https://realtimedata.ai/diagnostic**, engine at
 2. Add discriminating evidence for `tool_before_problem`.
 3. Decide whether the result is emailed as a PDF, which is what makes it
    forwardable inside a prospect company.
+
+---
+
+# Update, same day: roadmap and PDF
+
+## What changed
+
+**Phases are now the precedence relation.** The catalogue defines five phases
+(Own it, Find it, Agree it, Trace it, Ship it), each cause is assigned to one,
+and because phases are totally ordered there is no separate dependency graph
+between causes to keep in sync. The ordering is a property of the work, not of
+any client, which is exactly why it can be published free.
+
+**Position is the earliest live phase, not the likeliest cause.** A phase 0
+problem at twelve percent beats a phase 4 problem at seventy, because the later
+work does not hold without the earlier. That single rule produces the sentence
+the page exists to deliver:
+
+> You are in Phase 1, and carrying problems from Phase 2. The later work will
+> not hold until the earlier phase is closed.
+
+**There is now something forwardable.** `GET /report/<session>.pdf` renders a
+four page A4 report with WeasyPrint: the cause, the roadmap with the reader's
+position marked, the cost band with its arithmetic, every cause considered, and
+every answer given. That was the most expensive gap in the previous state doc
+and it is closed.
+
+## Verified
+
+- 61 tests green, up from 29.
+- Live production run in headless Chromium: five phases render, the you-are-here
+  marker lands on the right phase, two cause callouts appear, the PDF downloads
+  as a named four page file, zero console errors.
+- Report asserted to contain both citations, every answer given, the cost
+  arithmetic, the "hypothesis, not a finding" disclaimer, and no em dashes or
+  bars.
+
+## Deliberate choices worth not relitigating
+
+- **The whole roadmap is given away, phases and all.** An earlier draft withheld
+  scope on the theory that the plan was the paid deliverable. It is not:
+  execution is. Withholding the plan protects nothing and costs the forwarding.
+- **No per step cost savings.** Attributing "phase 1 saves you 14,000" would be
+  a fabricated number and the first thing a finance officer would ask to see
+  derived. The band stays whole and attached to the symptoms.
+- **No durations or effort estimates anywhere.** Sizing is the thing being sold.
+- **The report says plainly that it is a hypothesis built from self reported
+  evidence.** A document that overclaims is worse than no document, because the
+  reader who catches it discounts everything else on the page.
+
+## Still open
+
+- The PDF link dies with the session, about two hours. Results are not
+  regenerated from the lakehouse. Fine while the PDF is the artefact that gets
+  forwarded rather than the link, but it means a bookmarked link 404s.
+- Nothing is emailed. The visitor must download in the moment or lose it, and no
+  address is captured, so there is still no way to follow up on a completed
+  diagnostic.
+- The page is still linked from nowhere.
+- The catalogue, now including the phase assignments, remains UNVALIDATED.

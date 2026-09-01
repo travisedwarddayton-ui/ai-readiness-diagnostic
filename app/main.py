@@ -21,10 +21,11 @@ from collections import defaultdict, deque
 from typing import Deque, Dict, Optional
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import store
+from . import report, store
 from .config import settings
 from .graph import catalogue, turn
 from .llm import healthy
@@ -168,9 +169,45 @@ async def answer(body: AnswerBody, request: Request):
         except store.StoreUnavailable as e:
             log.error("refusing to report success on an unstored diagnostic: %s", e)
             raise HTTPException(503, "Could not save your result. Nothing was lost, please retry.") from e
+        s.verdict = result["verdict"]
+        s.reference = ref
+        s.stop_reason = result.get("stop_reason", "")
         return {"reference": ref, **{k: v for k, v in result.items() if k != "observations"}}
 
     q = result.get("question") or {}
     s.pending = q.get("evidence_id")
     s.question_asked = q.get("text", "")
     return {k: v for k, v in result.items() if k != "observations"}
+
+
+@app.get("/report/{session_id}.pdf")
+async def download(session_id: str, request: Request):
+    """The forwardable artefact. The session id is the access control: it is an
+    unguessable token and it is never listed anywhere, so possession of the link
+    is possession of the result."""
+    rate_limit("report", client_hash(request), settings.max_turns_per_window)
+    s = sessions.get(session_id)
+    if s is None or not s.verdict:
+        raise HTTPException(
+            404,
+            "That result is no longer available. Results are held for a couple of "
+            "hours; run the diagnostic again to get a fresh copy.",
+        )
+    try:
+        pdf = report.build_pdf(
+            s.verdict, reference=s.reference, sector=s.sector, stop_reason=s.stop_reason
+        )
+    except Exception as e:  # noqa: BLE001
+        log.error("pdf render failed for %s: %s", session_id, e)
+        raise HTTPException(500, "The report could not be produced.") from e
+
+    cause = (s.verdict.get("primary") or {}).get("id", "diagnostic")
+    name = f"readiness-diagnostic-{cause}-{s.reference or 'result'}.pdf"
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "private, no-store",
+        },
+    )

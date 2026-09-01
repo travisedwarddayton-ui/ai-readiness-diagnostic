@@ -66,8 +66,22 @@ class Hypothesis:
     # Quadrant coordinates. The report renders these; the engine ignores them.
     layer: str = "upstream"        # upstream (cause) | downstream (symptom)
     domain: str = "organisational" # organisational | technical
+    # Which roadmap phase this cause belongs to. Phases are totally ordered and
+    # ARE the precedence relation between causes, so there is no separate graph.
+    phase: int = 0
     consequence: str = ""          # what tends to travel with it
     first_move: str = ""           # the one thing to do about it
+
+
+@dataclass(frozen=True)
+class Phase:
+    """One rung of the published roadmap. Generic, identical for every company."""
+
+    index: int
+    name: str
+    becomes_possible: str
+    exit_condition: str
+    skipping_costs: str
 
 
 @dataclass(frozen=True)
@@ -77,6 +91,7 @@ class Catalogue:
     title: str
     hypotheses: Tuple[Hypothesis, ...]
     evidence: Tuple[Evidence, ...]
+    phases: Tuple[Phase, ...] = ()
     # Interview budget. Reached, the loop stops whatever the posterior says.
     max_questions: int = 14
     min_questions: int = 6

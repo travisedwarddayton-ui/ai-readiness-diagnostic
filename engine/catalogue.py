@@ -14,7 +14,7 @@ from typing import Dict, List, Tuple
 
 import yaml
 
-from .types import Catalogue, Evidence, Hypothesis, State
+from .types import Catalogue, Evidence, Hypothesis, Phase, State
 
 LAYERS = {"upstream", "downstream"}
 DOMAINS = {"organisational", "technical"}
@@ -44,6 +44,11 @@ def load(path: str | Path) -> Catalogue:
     if not any(e.kind == "diagnostic" for e in evidence):
         raise CatalogueError("a catalogue needs at least one diagnostic item")
 
+    phases = tuple(_phase(p, i) for i, p in enumerate(raw.get("phases") or []))
+    for h in hypotheses:
+        if phases and not (0 <= h.phase < len(phases)):
+            raise CatalogueError(f"{h.id}: phase {h.phase} is outside the {len(phases)} phases defined")
+
     cat = Catalogue(
         id=str(raw.get("id") or "unnamed"),
         version=str(raw.get("version") or "0"),
@@ -54,10 +59,25 @@ def load(path: str | Path) -> Catalogue:
         min_questions=int(raw.get("min_questions", 6)),
         confidence_stop=float(raw.get("confidence_stop", 0.55)),
         min_information_gain=float(raw.get("min_information_gain", 0.02)),
+        phases=phases,
     )
     if cat.min_questions > cat.max_questions:
         raise CatalogueError("min_questions exceeds max_questions")
     return cat
+
+
+def _phase(d: Dict, i: int) -> Phase:
+    try:
+        name = d["name"]
+    except (KeyError, TypeError) as e:
+        raise CatalogueError(f"phase {i}: missing {e}") from e
+    return Phase(
+        index=i,
+        name=str(name),
+        becomes_possible=" ".join(str(d.get("becomes_possible", "")).split()),
+        exit_condition=" ".join(str(d.get("exit_condition", "")).split()),
+        skipping_costs=" ".join(str(d.get("skipping_costs", "")).split()),
+    )
 
 
 def _hypothesis(d: Dict, i: int) -> Hypothesis:
@@ -81,6 +101,7 @@ def _hypothesis(d: Dict, i: int) -> Hypothesis:
         domain=domain,
         consequence=str(d.get("consequence", "")),
         first_move=str(d.get("first_move", "")),
+        phase=int(d.get("phase", 0)),
     )
 
 

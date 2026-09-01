@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import cvi as cvi_model
+from . import roadmap as roadmap_model
 from .inference import entropy, ranked, update
 from .selection import information_gain, next_question
 from .sensitivity import leave_one_out
@@ -137,6 +138,7 @@ def verdict(catalogue: Catalogue, observations: Sequence[Observation], *, curren
                 "domain": h.domain,
                 "consequence": h.consequence,
                 "first_move": h.first_move,
+                "phase": h.phase,
             }
         )
 
@@ -156,6 +158,7 @@ def verdict(catalogue: Catalogue, observations: Sequence[Observation], *, curren
         "load_bearing": [d for d in sens if d["shifted_conclusion"]],
         "sensitivity": sens,
         "cost_value": cost.as_dict(),
+        "roadmap": roadmap_model.build(catalogue.phases, causes),
         "answers": [
             {
                 "evidence_id": o.evidence_id,

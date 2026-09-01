@@ -29,10 +29,72 @@ min_questions: 6
 confidence_stop: 0.55
 min_information_gain: 0.02
 
+# The roadmap. Generic, identical for every company, and meant to be given away:
+# the ordering is a property of the domain, not of any client. What is not free
+# is knowing which phase a particular company is in, and that comes from the
+# diagnosis. Phases ARE the precedence relation between causes, so there is no
+# separate dependency graph to keep in sync. See engine/roadmap.py.
+phases:
+  - name: "Phase 0 · Own it"
+    becomes_possible: >
+      Progress becomes measurable. Someone is accountable for the outcome, and
+      there is a number describing how things stand today.
+    exit_condition: >
+      One named person's objective improves if this works, and you can state
+      today's cost or cycle time as a figure rather than an impression.
+    skipping_costs: >
+      Every later phase produces work nobody is answerable for, and no result
+      can be accepted because there is nothing to compare it against.
+
+  - name: "Phase 1 · Find it"
+    becomes_possible: >
+      Work can start without an archaeology expedition. What you own is known,
+      located and owned by someone.
+    exit_condition: >
+      A new starter can find the right dataset or document without asking a
+      colleague which one it is.
+    skipping_costs: >
+      Every project pays the same discovery cost again, and one person quietly
+      becomes a single point of failure because only they know where things are.
+
+  - name: "Phase 2 · Agree it"
+    becomes_possible: >
+      Numbers stop being negotiable. The things you found mean one thing across
+      systems, so an automated answer can be trusted.
+    exit_condition: >
+      The three entities that matter most have one authoritative definition and
+      one named owner each.
+    skipping_costs: >
+      Reconciliation becomes somebody's permanent job, and any automated output
+      inherits the disagreement and gets blamed for it.
+
+  - name: "Phase 3 · Trace it"
+    becomes_possible: >
+      The real process, exceptions included, leaves a record. Now there is
+      something concrete to learn from and to automate against.
+    exit_condition: >
+      You could reconstruct how a piece of work actually happened, including the
+      awkward cases, from the record rather than from memory.
+    skipping_costs: >
+      Automation captures the documented tenth of the job and misses the rest,
+      and the people doing the work conclude the tool does not understand it.
+
+  - name: "Phase 4 · Ship it"
+    becomes_possible: >
+      It reaches production and stays there. It passes review, and it survives
+      the person who built it leaving.
+    exit_condition: >
+      Security and legal have signed it off against a written answer, and more
+      than one person can keep it running.
+    skipping_costs: >
+      A demo that is permanently two weeks from production, and a rebuild
+      proposed within eighteen months.
+
 hypotheses:
   - id: no_decision_owner
     name: No decision owner
     prior: 1.3
+    phase: 0
     layer: upstream
     domain: organisational
     summary: >
@@ -49,6 +111,7 @@ hypotheses:
   - id: no_baseline
     name: No baseline to improve on
     prior: 1.2
+    phase: 0
     layer: upstream
     domain: organisational
     summary: >
@@ -64,6 +127,7 @@ hypotheses:
   - id: data_not_retrievable
     name: The information cannot be found
     prior: 1.2
+    phase: 1
     layer: upstream
     domain: technical
     summary: >
@@ -81,6 +145,7 @@ hypotheses:
   - id: definitions_disagree
     name: Systems disagree about the same thing
     prior: 1.0
+    phase: 2
     layer: upstream
     domain: technical
     summary: >
@@ -98,6 +163,7 @@ hypotheses:
   - id: process_not_instrumented
     name: The work leaves no trace
     prior: 1.0
+    phase: 3
     layer: upstream
     domain: technical
     summary: >
@@ -114,6 +180,7 @@ hypotheses:
   - id: governance_blocks
     name: It cannot get approved
     prior: 0.9
+    phase: 4
     layer: downstream
     domain: organisational
     summary: >
@@ -130,6 +197,7 @@ hypotheses:
   - id: tool_before_problem
     name: The tool arrived before the problem
     prior: 1.0
+    phase: 0
     layer: upstream
     domain: organisational
     summary: >
@@ -146,6 +214,7 @@ hypotheses:
   - id: no_operating_model
     name: Nobody can keep it running
     prior: 0.9
+    phase: 4
     layer: downstream
     domain: organisational
     summary: >

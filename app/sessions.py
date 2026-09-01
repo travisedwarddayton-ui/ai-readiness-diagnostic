@@ -27,6 +27,11 @@ class Session:
     question_asked: str = ""
     finished: bool = False
     ip_hash: str = ""
+    # Kept so the PDF can be rendered on demand without recomputing or storing
+    # the document. Lives only as long as the session.
+    verdict: Optional[Dict] = None
+    reference: str = ""
+    stop_reason: str = ""
 
 
 class SessionStore:
