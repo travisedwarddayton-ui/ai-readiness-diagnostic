@@ -60,9 +60,21 @@ phases:
       - "Asked whose objective improves if this works, the honest answer is a team, or nobody."
       - "Nobody has written down the result it has to reach, or a date for deciding."
       - "You could not say what the task it replaces costs you today."
+    # Verified against the text itself, not recalled. The line is the book's own
+    # definition of its title principle, from the introduction.
+    quote:
+      text: >
+        Leaders must own everything in their world. There is no one else to
+        blame.
+      source: Jocko Willink and Leif Babin, Extreme Ownership
+      publisher: St. Martin's Press
     mistake: >
       Buying a tool and hoping ownership emerges from enthusiasm. It does not.
       Enthusiasm decays on a predictable curve and leaves the licence behind.
+      Willink and Babin put the same point about standards more usefully: it is
+      not what you preach, it is what you tolerate. A company that says the
+      result matters and tolerates nobody being answerable for it has already
+      told you which one it means.
     moves:
       - name: Name one person, not a committee
         what: >

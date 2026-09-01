@@ -89,6 +89,8 @@ class Phase:
     you_are_here_if: Tuple[str, ...] = ()
     mistake: str = ""
     moves: Tuple[Dict[str, str], ...] = ()
+    # Optional pull quote. Available to any phase; nothing is special cased.
+    quote: Dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

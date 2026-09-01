@@ -82,6 +82,17 @@ def _phase(d: Dict, i: int) -> Phase:
     for m in moves:
         if not (m["name"] and m["what"] and m["done_when"]):
             raise CatalogueError(f"phase {i}: every move needs a name, a what and a done_when")
+    q = d.get("quote") or {}
+    quote = {
+        "text": " ".join(str(q.get("text", "")).split()),
+        "source": " ".join(str(q.get("source", "")).split()),
+        "publisher": " ".join(str(q.get("publisher", "")).split()),
+    } if q else {}
+    if quote and not (quote["text"] and quote["source"]):
+        # An unattributed quotation is worse than none on a page that sells
+        # being able to say where a claim came from.
+        raise CatalogueError(f"phase {i}: a quote needs both text and source")
+
     return Phase(
         index=i,
         name=str(name),
@@ -93,6 +104,7 @@ def _phase(d: Dict, i: int) -> Phase:
         you_are_here_if=tuple(" ".join(str(x).split()) for x in (d.get("you_are_here_if") or [])),
         mistake=" ".join(str(d.get("mistake", "")).split()),
         moves=moves,
+        quote=quote,
     )
 
 
