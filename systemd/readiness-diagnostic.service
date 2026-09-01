@@ -1,0 +1,18 @@
+[Unit]
+Description=Readiness diagnostic (ACH engine over local Qwen)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# A USER unit: it already runs as the invoking user, so User= and the
+# privileged sandboxing options are not available here and are not needed.
+Type=simple
+WorkingDirectory=/mnt/projects/dev/ai-readiness-diagnostic
+EnvironmentFile=-/home/deathstar/.config/readiness-diagnostic/env
+ExecStart=/mnt/projects/dev/ai-readiness-diagnostic/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8146
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,572 @@
+# AI readiness: competing root causes, and the evidence that discriminates them.
+#
+# This file is the product. The engine is generic; everything specific to why a
+# small company is not getting value from AI lives here, as authored expert
+# priors. They are Travis Dayton's priors, not a survey, and the honest way to
+# treat them is as a starting hypothesis set that every completed diagnostic
+# updates.
+#
+# AUTHORING RULES
+#   - Questions ask about incidents and behaviour, never self assessed maturity.
+#     "Rate your governance one to five" is worthless and is exactly the bias
+#     Heuer warns about. "When did someone last argue about which number was
+#     right" is unfakeable.
+#   - Likelihood ratios are against a neutral 1.0. Leave a cell blank unless the
+#     answer genuinely discriminates. Most cells should be blank.
+#   - Ratios stay moderate (roughly 0.3 to 4.0). Naive Bayes overcounts
+#     correlated evidence, so extreme cells manufacture false confidence.
+#   - Every item carries an explicit "do not know" state that moves nothing.
+#
+# CALIBRATION STATUS: UNVALIDATED. Backtest against Beta, InVivo, PFG, CAO,
+# eLearnAfrica and Molist before this is shown to a prospect.
+
+id: ai_readiness
+version: "1.0.0"
+title: Why your AI is not paying off
+
+max_questions: 14
+min_questions: 6
+confidence_stop: 0.55
+min_information_gain: 0.02
+
+hypotheses:
+  - id: no_decision_owner
+    name: No decision owner
+    prior: 1.3
+    layer: upstream
+    domain: organisational
+    summary: >
+      Nobody's objective moves when the AI works. The output exists and no one is
+      accountable for acting on it, so it is admired in a meeting and changes
+      nothing.
+    consequence: >
+      Pilots that never get a go or no go, enthusiasm that decays on a
+      predictable curve, and a second vendor hired to solve the same problem.
+    first_move: >
+      Name one person whose stated objective improves if this works, and give
+      them the authority to stop it.
+
+  - id: no_baseline
+    name: No baseline to improve on
+    prior: 1.2
+    layer: upstream
+    domain: organisational
+    summary: >
+      The current process was never measured, so better cannot be demonstrated.
+      Any result can be argued with, which means no result is ever accepted.
+    consequence: >
+      Endless pilot extensions, ROI debates that never resolve, and a finance
+      function that declines to fund the next phase.
+    first_move: >
+      Measure the existing process for two weeks before changing anything. Cost,
+      cycle time, error rate. Two weeks of boring numbers ends the argument.
+
+  - id: data_not_retrievable
+    name: The information cannot be found
+    prior: 1.2
+    layer: upstream
+    domain: technical
+    summary: >
+      The information exists but is scattered across drives, inboxes and
+      individual machines with no index. Every task begins by asking a person
+      where something is.
+    consequence: >
+      Long build times, answers that are confidently wrong because the model
+      never saw the right document, and one person who has become a single point
+      of failure because only they know where things live.
+    first_move: >
+      Inventory before integration. One catalogue of what exists, who owns it and
+      where it lives, before any further tooling is bought.
+
+  - id: definitions_disagree
+    name: Systems disagree about the same thing
+    prior: 1.0
+    layer: upstream
+    domain: technical
+    summary: >
+      Two systems hold different versions of the same customer, product or
+      number, and no definition is authoritative. The AI inherits the
+      disagreement and gets blamed for it.
+    consequence: >
+      Meetings that argue about whose figure is right, reconciliation work that
+      never ends, and a growing reluctance to trust any automated output.
+    first_move: >
+      Pick the three entities that matter and write down one authoritative
+      definition and owner for each. Not a master data programme. Three
+      definitions.
+
+  - id: process_not_instrumented
+    name: The work leaves no trace
+    prior: 1.0
+    layer: upstream
+    domain: technical
+    summary: >
+      The process happens verbally, on paper or in individual judgement, so there
+      is no record to learn from and nothing concrete to automate against.
+    consequence: >
+      Automation attempts that capture the documented ten percent and miss the
+      real work, plus a strong sense from staff that the tool does not
+      understand the job.
+    first_move: >
+      Instrument before automating. Capture the real steps of the actual process
+      for one month, including the exceptions, which are usually the job.
+
+  - id: governance_blocks
+    name: It cannot get approved
+    prior: 0.9
+    layer: downstream
+    domain: organisational
+    summary: >
+      The thing works and cannot ship. Security, legal, procurement or a
+      regulator wants an answer that has never been written down, about where
+      data goes, who can see it, or how a decision is evidenced.
+    consequence: >
+      A demo that has been two weeks from production for six months, and an
+      engineering team that has stopped believing the date.
+    first_move: >
+      Write the answer before you are asked. Data flow, residency, retention,
+      access, and what the audit trail contains. One document, four pages.
+
+  - id: tool_before_problem
+    name: The tool arrived before the problem
+    prior: 1.0
+    layer: upstream
+    domain: organisational
+    summary: >
+      A platform or licence was bought and a use case is being sought for it. The
+      question being answered is what can this do, rather than what is expensive
+      here.
+    consequence: >
+      Recurring spend with no owner, several half configured pilots, and internal
+      scepticism that makes the next genuinely good idea harder to fund.
+    first_move: >
+      Stop and cost the three most expensive recurring tasks in the business.
+      Then ask whether the tool you own addresses any of them.
+
+  - id: no_operating_model
+    name: Nobody can keep it running
+    prior: 0.9
+    layer: downstream
+    domain: organisational
+    summary: >
+      It was built by a vendor or by one person, and there is no one whose job
+      includes maintaining it. It works until the first change and then quietly
+      stops being used.
+    consequence: >
+      Shadow reversion to spreadsheets, a rebuild proposed within eighteen
+      months, and knowledge that left with a leaver.
+    first_move: >
+      Decide who owns it in production before it reaches production, and give
+      them the time in their week, not the responsibility on top of a full job.
+
+evidence:
+  # ---------------------------------------------------------------- diagnosis
+  - id: decision_owner
+    prompt: >
+      If this works perfectly, whose personal objective for the year improves?
+    states:
+      - id: named_person
+        label: A specific named person
+        lr: {no_decision_owner: 0.3, tool_before_problem: 0.6}
+      - id: a_team
+        label: A team or department, no single person
+        lr: {no_decision_owner: 1.8}
+      - id: nobody
+        label: Honestly, nobody's
+        lr: {no_decision_owner: 3.5, tool_before_problem: 1.8}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: go_no_go
+    prompt: >
+      Has anyone written down the result this has to reach to be kept, and a date
+      for deciding?
+    states:
+      - id: written
+        label: Yes, a target and a date
+        lr: {no_baseline: 0.3, no_decision_owner: 0.5}
+      - id: informal
+        label: Roughly understood, not written
+        lr: {no_baseline: 1.6}
+      - id: none
+        label: No target, no date
+        lr: {no_baseline: 3.0, no_decision_owner: 1.8}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: current_cost_known
+    prompt: >
+      Do you know what the task this replaces costs you today, in money or hours?
+    states:
+      - id: measured
+        label: Measured, we have the figure
+        lr: {no_baseline: 0.25}
+      - id: estimated
+        label: We could estimate it
+        lr: {no_baseline: 1.2}
+      - id: "no"
+        label: No, we have never worked it out
+        lr: {no_baseline: 2.2, tool_before_problem: 1.6}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: number_dispute
+    prompt: >
+      When two reports disagree about the same figure, how long does it take to
+      settle which one is right?
+    states:
+      - id: minutes
+        label: Minutes, there is one source
+        lr: {definitions_disagree: 0.3, data_not_retrievable: 0.6}
+      - id: hours
+        label: Hours, someone has to dig
+        lr: {definitions_disagree: 1.5, data_not_retrievable: 1.6}
+      - id: days
+        label: Days, and it involves several people
+        lr: {definitions_disagree: 3.0, data_not_retrievable: 2.0}
+      - id: never
+        label: It never really gets settled
+        lr: {definitions_disagree: 3.5, no_baseline: 1.6}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: entity_conflict
+    prompt: >
+      Do two of your systems hold different versions of the same customer,
+      product or supplier?
+    states:
+      - id: "no"
+        label: No, one system is authoritative
+        lr: {definitions_disagree: 0.3}
+      - id: some
+        label: Some overlap, mostly reconciled
+        lr: {definitions_disagree: 1.6}
+      - id: "yes"
+        label: Yes, and reconciling them is somebody's job
+        lr: {definitions_disagree: 3.5, data_not_retrievable: 1.4}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: where_information_lives
+    prompt: >
+      Where does the information this needs actually live?
+    states:
+      - id: one_system
+        label: One system, everyone uses it
+        lr: {data_not_retrievable: 0.3, process_not_instrumented: 0.6}
+      - id: few_systems
+        label: A few systems that mostly connect
+        lr: {data_not_retrievable: 0.9}
+      - id: drives_inboxes
+        label: Shared drives, inboxes and spreadsheets
+        lr: {data_not_retrievable: 3.0}
+      - id: heads_and_paper
+        label: Largely in people's heads or on paper
+        lr: {data_not_retrievable: 2.2, process_not_instrumented: 3.5}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: find_without_asking
+    prompt: >
+      Can a new starter find the right dataset or document without asking a
+      colleague?
+    states:
+      - id: "yes"
+        label: Yes, it is catalogued or obvious
+        lr: {data_not_retrievable: 0.3}
+      - id: sometimes
+        label: Sometimes, depends what it is
+        lr: {data_not_retrievable: 1.4}
+      - id: "no"
+        label: No, you have to know who to ask
+        lr: {data_not_retrievable: 3.0, no_operating_model: 1.5}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: process_written_down
+    prompt: >
+      Is the work being automated written down anywhere as actual steps,
+      including what happens when it goes wrong?
+    states:
+      - id: documented
+        label: Yes, steps and exceptions
+        lr: {process_not_instrumented: 0.25}
+      - id: happy_path
+        label: The normal path is, the exceptions are not
+        lr: {process_not_instrumented: 2.0}
+      - id: "no"
+        label: No, people just know how to do it
+        lr: {process_not_instrumented: 3.5, no_operating_model: 1.4}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: exception_rate
+    prompt: >
+      Roughly what share of cases go the standard way, with no judgement call?
+    states:
+      - id: most
+        label: Most of them, it is fairly uniform
+        lr: {process_not_instrumented: 0.6}
+      - id: about_half
+        label: About half
+        lr: {process_not_instrumented: 1.6}
+      - id: few
+        label: Few, nearly every case has something special
+        lr: {process_not_instrumented: 3.0}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: review_blocked
+    prompt: >
+      Has a security, legal, procurement or compliance review delayed or stopped
+      this?
+    states:
+      - id: no_review
+        label: No such review has happened
+        lr: {governance_blocks: 0.5}
+      - id: passed
+        label: Yes, and it passed
+        lr: {governance_blocks: 0.3}
+      - id: pending
+        label: It is sitting with them now
+        lr: {governance_blocks: 3.0}
+      - id: blocked
+        label: Yes, and it stopped us
+        lr: {governance_blocks: 4.0}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: data_flow_written
+    prompt: >
+      Is there a written answer to where your data goes when the AI processes it,
+      and who can see it?
+    states:
+      - id: written
+        label: Yes, written down
+        lr: {governance_blocks: 0.3}
+      - id: known_informally
+        label: We know informally, nothing written
+        lr: {governance_blocks: 1.8}
+      - id: "no"
+        label: No, and we would have to find out
+        lr: {governance_blocks: 2.8}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: tool_or_problem_first
+    prompt: >
+      Which came first, the tool or the problem it is meant to solve?
+    states:
+      - id: problem
+        label: The problem, we then looked for something
+        lr: {tool_before_problem: 0.25}
+      - id: together
+        label: Roughly together
+        lr: {tool_before_problem: 1.2}
+      - id: tool
+        label: The tool. We are still finding the best use for it
+        lr: {tool_before_problem: 4.0}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: business_case_before_buying
+    prompt: >
+      Was there a costed case before the money was committed?
+    states:
+      - id: costed
+        label: Yes, with numbers
+        lr: {tool_before_problem: 0.4, no_baseline: 0.5}
+      - id: directional
+        label: A directional argument, no numbers
+        lr: {tool_before_problem: 1.6, no_baseline: 1.3}
+      - id: none
+        label: No, it was a strategic decision
+        lr: {tool_before_problem: 2.8, no_baseline: 1.4}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: maintainer
+    prompt: >
+      If the person who built this left tomorrow, could someone else keep it
+      running?
+    states:
+      - id: yes_team
+        label: Yes, more than one person knows it
+        lr: {no_operating_model: 0.3}
+      - id: with_difficulty
+        label: With difficulty and some downtime
+        lr: {no_operating_model: 1.8}
+      - id: "no"
+        label: No, it would stop
+        lr: {no_operating_model: 4.0, data_not_retrievable: 1.3}
+      - id: vendor
+        label: Only the vendor could
+        lr: {no_operating_model: 3.0}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: owner_has_time
+    prompt: >
+      Does anyone have time in their week explicitly allocated to running this?
+    states:
+      - id: allocated
+        label: Yes, it is in someone's week
+        lr: {no_operating_model: 0.3, no_decision_owner: 0.6}
+      - id: on_top
+        label: It is on top of someone's full job
+        lr: {no_operating_model: 2.2}
+      - id: nobody
+        label: Nobody
+        lr: {no_operating_model: 3.0, no_decision_owner: 2.0}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: how_long_running
+    prompt: >
+      How long has this been in pilot or trial?
+    states:
+      - id: under_three
+        label: Under three months
+        lr: {}
+      - id: three_to_six
+        label: Three to six months
+        lr: {no_decision_owner: 1.4}
+      - id: over_six
+        label: More than six months with no decision
+        lr: {no_decision_owner: 2.8, no_baseline: 2.0, governance_blocks: 1.5}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: reverted_to_spreadsheets
+    prompt: >
+      Has anyone quietly gone back to the spreadsheet or the old way?
+    states:
+      - id: "no"
+        label: No, people use the new thing
+        lr: {no_operating_model: 0.5, process_not_instrumented: 0.7}
+      - id: some
+        label: Some people, some of the time
+        lr: {no_operating_model: 2.0, process_not_instrumented: 1.6}
+      - id: mostly
+        label: Mostly, yes
+        lr: {no_operating_model: 3.0, process_not_instrumented: 2.2}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  - id: rework_visible
+    prompt: >
+      Does anyone regularly re-enter, re-key or reconcile the same information
+      between systems?
+    states:
+      - id: "no"
+        label: No, it flows through
+        lr: {definitions_disagree: 0.4, data_not_retrievable: 0.5}
+      - id: occasionally
+        label: Occasionally
+        lr: {definitions_disagree: 1.3}
+      - id: routinely
+        label: Yes, routinely, it is part of the job
+        lr: {definitions_disagree: 2.8, data_not_retrievable: 2.0}
+      - id: unknown
+        label: I am not sure
+        unknown: true
+
+  # -------------------------------------------------------------- valuation
+  # Cost value only, from the client's own answers, as bands. State ids encode
+  # the band as "low_high" and are parsed by the controller. See engine/cvi.py
+  # for why performance and economic value are deliberately not attempted here.
+  - id: people_affected
+    kind: valuation
+    valuation_slot: people
+    prompt: >
+      How many people deal with this problem in a normal week?
+    note: Cost value input, not diagnostic.
+    states:
+      - id: "1_2"
+        label: One or two
+      - id: "3_6"
+        label: Three to six
+      - id: "7_15"
+        label: Seven to fifteen
+      - id: "16_40"
+        label: More than fifteen
+      - id: unknown
+        label: I would be guessing
+        unknown: true
+
+  - id: hours_lost
+    kind: valuation
+    valuation_slot: hours_week
+    prompt: >
+      Roughly how many hours a week does each of them lose to it?
+    note: Cost value input, not diagnostic.
+    states:
+      - id: "0.5_2"
+        label: Under two hours
+      - id: "2_5"
+        label: Two to five hours
+      - id: "5_10"
+        label: Five to ten hours
+      - id: "10_20"
+        label: More than ten hours
+      - id: unknown
+        label: I would be guessing
+        unknown: true
+
+  - id: salary_band
+    kind: valuation
+    valuation_slot: salary
+    prompt: >
+      What does one of those people cost you a year in gross salary?
+    note: >
+      Cost value input. Answered in the client's own currency; nothing in this
+      system converts between currencies.
+    states:
+      - id: "20000_35000"
+        label: Up to about 35,000
+      - id: "35000_55000"
+        label: 35,000 to 55,000
+      - id: "55000_80000"
+        label: 55,000 to 80,000
+      - id: "80000_120000"
+        label: More than 80,000
+      - id: unknown
+        label: I would rather not say
+        unknown: true
+
+  - id: workaround_spend
+    kind: valuation
+    valuation_slot: tool_spend
+    prompt: >
+      What do you spend a year on tools or contractors bought mainly to work
+      around this?
+    note: Cost value input, not diagnostic.
+    states:
+      - id: "0_0"
+        label: Nothing
+      - id: "1000_5000"
+        label: Up to about 5,000
+      - id: "5000_20000"
+        label: 5,000 to 20,000
+      - id: "20000_60000"
+        label: More than 20,000
+      - id: unknown
+        label: I would be guessing
+        unknown: true
