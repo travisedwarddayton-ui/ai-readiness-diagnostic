@@ -144,6 +144,17 @@ phases:
       - "The information lives across shared drives, inboxes and spreadsheets."
       - "Finding the right file means knowing which colleague to ask."
       - "Settling a disagreement between two reports takes days and several people."
+    # Conway's law, and the reason the estate looks the way it does. Verified
+    # against the author's own reprint of the paper, which carries Datamation's
+    # permission, so unlike the Willink quote this source can be linked.
+    quote:
+      text: >
+        To the extent that an organization is not completely flexible in its
+        communication structure, that organization will stamp out an image of
+        itself in every design it produces.
+      source: Melvin E. Conway, How Do Committees Invent?
+      publisher: Datamation, April 1968
+      url: https://www.melconway.com/Home/Committees_Paper.html
     mistake: >
       Buying a catalogue product and calling it done. A catalogue nobody
       maintains is a second thing to keep up to date, not an answer.
@@ -158,8 +169,11 @@ phases:
           against it.
       - name: Name an owner per source, not per system
         what: >
-          Ownership follows the meaning of the data, not the software it sits
-          in. The person who would notice it was wrong is the owner.
+          Your estate is scattered along the lines your teams talk, which is
+          Conway's point above and is why finding anything currently means
+          knowing who to ask. So ownership follows the meaning of the data, not
+          the software it sits in. The person who would notice it was wrong is
+          the owner.
         done_when: >
           Every row on the inventory has a person who would notice.
       - name: Kill the copies you can

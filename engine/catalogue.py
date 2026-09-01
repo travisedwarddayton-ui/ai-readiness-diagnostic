@@ -87,6 +87,8 @@ def _phase(d: Dict, i: int) -> Phase:
         "text": " ".join(str(q.get("text", "")).split()),
         "source": " ".join(str(q.get("source", "")).split()),
         "publisher": " ".join(str(q.get("publisher", "")).split()),
+        # Only where the source can be linked legitimately. Some cannot.
+        "url": str(q.get("url", "")).strip(),
     } if q else {}
     if quote and not (quote["text"] and quote["source"]):
         # An unattributed quotation is worse than none on a page that sells

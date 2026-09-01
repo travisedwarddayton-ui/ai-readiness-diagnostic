@@ -173,6 +173,8 @@ a{color:var(--blue-link)}
   color:var(--ink);font-weight:400;letter-spacing:-.02em;max-width:26ch}
 .pull cite{display:block;font-style:normal;font-size:13.5px;color:var(--muted);margin-top:11px}
 .pull cite b{color:var(--text);font-weight:600}
+.pull cite a{text-decoration:none}
+.pull cite a:hover{text-decoration:underline}
 @media(max-width:1000px){.pull blockquote{font-size:19px;max-width:none}}
 
 footer{border-top:1px solid var(--line);padding:26px 0 46px;font-size:13px;color:var(--muted)}
@@ -287,10 +289,12 @@ def phase_page(cat, p) -> str:
         # Quoted briefly and attributed in full. The book is not linked: the
         # copy that was read to verify this carries its own infringement notice,
         # and a page selling governance credibility does not point at that.
+        src = "<b>" + e(p.quote["source"]) + "</b>" + (
+            ", " + e(p.quote["publisher"]) if p.quote.get("publisher") else "")
+        if p.quote.get("url"):
+            src = f'<a href="{e(p.quote["url"])}" rel="noopener">{src}</a>'
         b.append('<div class="pull"><blockquote>&ldquo;' + e(p.quote["text"]) +
-                 "&rdquo;</blockquote><cite><b>" + e(p.quote["source"]) + "</b>" +
-                 (", " + e(p.quote["publisher"]) if p.quote.get("publisher") else "") +
-                 "</cite></div>")
+                 "&rdquo;</blockquote><cite>" + src + "</cite></div>")
 
     b.append('<h2><span class="bar"></span>What this phase buys you</h2>')
     b.append(f'<p class="lede">{e(p.becomes_possible)}</p>')
