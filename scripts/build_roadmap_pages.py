@@ -214,7 +214,7 @@ def chrome(title: str, description: str, canonical: str, body: str) -> str:
 <body>
 <header class="topbar"><div class="wrap">
   <a class="brand" href="/">Realtime<span>Data</span></a>
-  <nav><a href="/roadmap">The roadmap</a><a href="/diagnostic">Free diagnostic</a><a href="/">All work</a></nav>
+  <nav><a href="/roadmap">The roadmap</a><a href="/diagnostic">Free diagnostic</a><a href="/work">The work</a></nav>
 </div></header>
 <div class="rule4">{squares}</div>
 {body}
