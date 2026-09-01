@@ -144,3 +144,50 @@ and it is closed.
   diagnostic.
 - The page is still linked from nowhere.
 - The catalogue, now including the phase assignments, remains UNVALIDATED.
+
+---
+
+# Update: Microsoft theme and contact tiles in the PDF
+
+The report is now on the **Microsoft house theme**, reused verbatim from the
+Molist proposal rather than re derived: it was grounded on the live
+www.microsoft.com by reading computed styles out of a headless Chromium on
+2026-08-24. Tokens are h1 `#0E1726`, nav `#262626`, link and CTA `#0067B8`,
+border radius 0 everywhere, and the four masthead squares
+`#F25022 #7FBA00 #00A4EF #FFB900`.
+
+**Segoe UI is not licensed on this box**, so the document sets SELAWIK,
+Microsoft's own metric compatible open release, installed at
+`~/.local/share/fonts/selawik`. Verified embedded in the output: the PDF carries
+`Selawik`, `Selawik-Semi-Bold` and `Selawik-Bold` subsets and renders offline.
+
+Layout is tiles, which is the Microsoft device: a stat row across the top
+carrying the cause, the co travelling cause, the roadmap position and the cost
+band, then a contact tile grid at the end.
+
+## Contact, and where each value came from
+
+All from `reference_travis_contact`, which names itself the source of record.
+Nothing here was reconstructed from elsewhere, and the personal gmail address is
+deliberately absent.
+
+| | Shown | Links to |
+|---|---|---|
+| WhatsApp | +34 695 651 093 | `https://wa.me/34695651093` |
+| LinkedIn | in/travisdayton | `https://www.linkedin.com/in/travisdayton` |
+| Instagram | real_time_data_solutions | `https://www.instagram.com/real_time_data_solutions` |
+| Email | straight to my inbox | `mailto:travis.dayton@realtimedata.ai` |
+
+Instagram was **not** in the corpus anywhere and came from Travis directly on
+2026-09-01. The others were verified against `~/job-search` and `~/clients`
+before use, LinkedIn appearing eleven times consistently.
+
+## Verified
+
+All four links are real PDF link annotations and were confirmed **in a file
+downloaded from the live site**, not in a local build. They do not appear in a
+raw byte grep because WeasyPrint writes compressed object streams; decompress
+the streams before concluding the links are missing.
+
+Icons are Simple Icons glyph paths drawn inline as SVG in each destination's own
+brand colour, so nothing is fetched at render time and the PDF stays offline.
