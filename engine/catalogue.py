@@ -98,6 +98,9 @@ def _phase(d: Dict, i: int) -> Phase:
         "artefact": " ".join(str(o.get("artefact", "")).split()),
         "what": " ".join(str(o.get("what", "")).split()),
         "not_this": " ".join(str(o.get("not_this", "")).split()),
+        # One sentence stating what the phase is really about. Optional, and set
+        # apart in the rendering rather than trailing a paragraph.
+        "principle": " ".join(str(o.get("principle", "")).split()),
     } if o else {}
     if outcome and not (outcome["artefact"] and outcome["what"]):
         raise CatalogueError(f"phase {i}: an outcome needs both an artefact and a what")

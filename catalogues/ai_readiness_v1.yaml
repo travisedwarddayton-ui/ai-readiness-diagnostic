@@ -64,8 +64,8 @@ phases:
         Neither names who is answerable, and a RACI in particular spreads
         accountability across enough boxes that none of them carries it.
         Stewardship, in the DAMA sense of a named owner per data source, comes
-        in Find it and Agree it. This phase is about the business outcome, not
-        the data.
+        in Find it and Agree it.
+      principle: This phase is about the business outcome, not the data.
     exit_condition: >
       One named person's objective improves if this works, and you can state
       today's cost or cycle time as a figure rather than an impression.

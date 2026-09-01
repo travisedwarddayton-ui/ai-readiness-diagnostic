@@ -163,6 +163,10 @@ a{color:var(--blue-link)}
 .outcome p{margin:0 0 10px;max-width:64ch}
 .outcome .nope{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:11px;margin:0}
 .outcome .nope b{color:#a8522c;font-weight:600}
+.outcome .principle{font-family:var(--display);font-size:19px;line-height:1.35;
+  font-weight:600;color:var(--ink);letter-spacing:-.02em;background:var(--tint);
+  border-top:1px solid #cfe0fa;margin:16px -22px -18px;padding:16px 22px}
+@media(max-width:1000px){.outcome .principle{font-size:17px}}
 
 .pull{border-left:4px solid var(--blue);padding:4px 0 4px 22px;margin:22px 0 24px}
 .pull blockquote{margin:0;font-family:var(--display);font-size:23px;line-height:1.32;
@@ -296,6 +300,8 @@ def phase_page(cat, p) -> str:
         b.append(f"<p>{e(p.outcome['what'])}</p>")
         if p.outcome.get("not_this"):
             b.append(f'<p class="nope"><b>Not this.</b> {e(p.outcome["not_this"])}</p>')
+        if p.outcome.get("principle"):
+            b.append(f'<p class="principle">{e(p.outcome["principle"])}</p>')
         b.append("</div></div>")
 
     b.append(f'<div class="done"><div class="lab">You are done when</div><p>{e(p.exit_condition)}</p></div>')

@@ -77,6 +77,7 @@ def build(
             "skipping_costs": p.skipping_costs,
             "outcome_artefact": p.outcome.get("artefact", ""),
             "outcome_what": p.outcome.get("what", ""),
+            "outcome_principle": p.outcome.get("principle", ""),
             "status": "cleared" if p.index < current else ("current" if p.index == current else "later"),
             "causes": [
                 {"id": c["id"], "name": c["name"], "probability": c["probability"],
