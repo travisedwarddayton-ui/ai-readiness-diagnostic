@@ -55,10 +55,15 @@ def test_report_states_that_this_is_a_hypothesis():
     assert "least reliable" in t
 
 
-def test_report_cites_both_methods():
+def test_report_does_not_disclose_the_method():
+    """Travis, 2026-09-01: "I don't need to tell other people how to create what
+    I created." The disclaimer protects the claim and stays; the recipe is the
+    only part that is hard to copy and does not go out."""
     v, _ = a_verdict()
     t = text_of(report.build_html(v, reference="r"))
-    assert "Heuer" in t and "Laney" in t
+    for leak in ("Heuer", "Laney", "Competing Hypotheses", "Infonomics",
+                 "language model", "information gain"):
+        assert leak not in t, f"the report still gives away {leak}"
 
 
 def test_report_lists_every_answer_given():

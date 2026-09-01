@@ -11,6 +11,10 @@ someone who was not in the interview and may be sceptical:
   - It says plainly that this is self reported evidence and therefore a
     hypothesis. A document that overclaims is worse than no document, because
     the reader who catches it discounts everything else on the page.
+  - It does NOT explain the method. Travis's decision, 2026-09-01: "I don't
+    need to tell other people how to create what I created." The honesty
+    disclaimer stays because it protects the claim; the recipe goes because it
+    is the only part of this that is hard to copy.
   - It carries a way to reply on the page the reader is looking at, as tiles
     with live links rather than an address buried in a footer.
 
@@ -386,12 +390,7 @@ def build_html(verdict: Dict, *, reference: str, sector: str = "", stop_reason: 
         "hypothesis, not a finding. Confirming it means looking at the actual systems, data "
         "and documents, and that is a different exercise. "
         f"We stopped after {verdict.get('questions_asked', 0)} questions because "
-        f"{_e(stop_reason or 'the answer had settled')}. "
-        "The method is Analysis of Competing Hypotheses, from Richards Heuer, Psychology of "
-        "Intelligence Analysis (Center for the Study of Intelligence, 1999). The cost figure "
-        "follows the cost value model in Doug Laney, Infonomics (Routledge, 2018). The "
-        "reasoning is arithmetic rather than a language model, so the same answers always "
-        "produce the same result."
+        f"{_e(stop_reason or 'the answer had settled')}."
         "</div>"
     )
     h.append(
