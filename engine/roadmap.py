@@ -68,6 +68,10 @@ def build(
         out_phases.append({
             "index": p.index,
             "name": p.name,
+            # So a diagnosed visitor can click straight through to the full
+            # write up of the phase they landed in.
+            "slug": p.slug,
+            "short": p.short,
             "becomes_possible": p.becomes_possible,
             "exit_condition": p.exit_condition,
             "skipping_costs": p.skipping_costs,

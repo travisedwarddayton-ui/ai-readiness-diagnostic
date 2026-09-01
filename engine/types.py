@@ -82,6 +82,13 @@ class Phase:
     becomes_possible: str
     exit_condition: str
     skipping_costs: str
+    # Published roadmap copy. Lives here so the diagnostic, the PDF and the
+    # website pages all read one definition and cannot drift apart.
+    short: str = ""
+    slug: str = ""
+    you_are_here_if: Tuple[str, ...] = ()
+    mistake: str = ""
+    moves: Tuple[Dict[str, str], ...] = ()
 
 
 @dataclass(frozen=True)

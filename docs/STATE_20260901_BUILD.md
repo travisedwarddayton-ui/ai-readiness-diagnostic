@@ -191,3 +191,63 @@ the streams before concluding the links are missing.
 
 Icons are Simple Icons glyph paths drawn inline as SVG in each destination's own
 brand colour, so nothing is fetched at render time and the PDF stays offline.
+
+---
+
+# Update: the roadmap decomposed into training pages
+
+Live at **realtimedata.ai/roadmap** plus one page per phase.
+
+## Form, and where it came from
+
+Structure taken from **acquisition.com/training**, read live in a headless
+Chromium on 2026-09-01 rather than recalled. What that page does, and what was
+copied:
+
+- one page per stage rather than one long page, so each is a separate landing
+- a persistent left rail listing the whole ladder with the current rung
+  highlighted, on every page
+- an explicit self identification cue per stage. Hormozi uses employee bands,
+  "(0-1)", "(5-9)". Our phases are not about size, so the equivalent is **three
+  observable symptoms** per phase, drawn from the same evidence the diagnostic
+  asks about.
+- one loud call to action to the personalised version, repeated on every page
+- a resources block
+
+**The skin was not copied.** Their purple and black is their brand. These pages
+use the Microsoft house style already grounded for this estate.
+
+## The thing that keeps it honest
+
+All six pages are **generated** from the catalogue by
+`scripts/build_roadmap_pages.py`. A phase is defined once, in the YAML, and the
+diagnostic, the PDF and the website all read that one definition. Rewording a
+move means editing the YAML and re running the script. The generated HTML must
+never be hand edited.
+
+Phase content was extended to carry the decomposition: `short`, `slug`,
+`you_are_here_if` (3), `mistake`, and `moves` (4, each with a `what` and a
+`done_when`). The loader rejects a move missing any of the three fields.
+
+## The loop that now exists
+
+    /roadmap  ->  read the generic ladder, free, forever
+       |
+       +->  /diagnostic  ->  which rung am I actually on
+                 |
+                 +->  result page links each phase back into /roadmap/<slug>
+                 +->  PDF with the roadmap, the cost band and contact tiles
+
+## Verified live
+
+- All seven URLs return 200 with the right titles.
+- The diagnostic result renders all five phase headings as links to
+  `/roadmap/own-it` ... `/roadmap/ship-it`, and following the current one lands
+  on the right page with the correct rail rung highlighted.
+- Phase page renders 4 moves and 3 signals, no console errors.
+- No horizontal overflow at 1440 or 390.
+
+## Still open, unchanged
+
+Still nothing emailed, still no address captured, still linked from nowhere on
+the apex, and the catalogue including the phase copy remains UNVALIDATED.

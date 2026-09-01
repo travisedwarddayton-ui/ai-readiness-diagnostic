@@ -34,8 +34,19 @@ min_information_gain: 0.02
 # is knowing which phase a particular company is in, and that comes from the
 # diagnosis. Phases ARE the precedence relation between causes, so there is no
 # separate dependency graph to keep in sync. See engine/roadmap.py.
+# The roadmap. Generic, identical for every company, and meant to be given away:
+# the ordering is a property of the domain, not of any client. What is not free
+# is knowing which phase a particular company is in, and that comes from the
+# diagnosis. Phases ARE the precedence relation between causes, so there is no
+# separate dependency graph to keep in sync. See engine/roadmap.py.
+#
+# This block is ALSO the source of the published roadmap pages on the website.
+# One phase is defined once, here, and the diagnostic, the PDF and the site all
+# read it, so they cannot drift. Regenerate the pages with scripts/build_roadmap_pages.py.
 phases:
   - name: "Phase 0 · Own it"
+    short: "Own it"
+    slug: own-it
     becomes_possible: >
       Progress becomes measurable. Someone is accountable for the outcome, and
       there is a number describing how things stand today.
@@ -45,8 +56,43 @@ phases:
     skipping_costs: >
       Every later phase produces work nobody is answerable for, and no result
       can be accepted because there is nothing to compare it against.
+    you_are_here_if:
+      - "Asked whose objective improves if this works, the honest answer is a team, or nobody."
+      - "Nobody has written down the result it has to reach, or a date for deciding."
+      - "You could not say what the task it replaces costs you today."
+    mistake: >
+      Buying a tool and hoping ownership emerges from enthusiasm. It does not.
+      Enthusiasm decays on a predictable curve and leaves the licence behind.
+    moves:
+      - name: Name one person, not a committee
+        what: >
+          Find whoever already carries the outcome this touches and make the
+          result part of their objectives. Not a steering group. One person who
+          can also say stop.
+        done_when: >
+          You can say the name out loud, and so can they.
+      - name: Measure two weeks of the existing process
+        what: >
+          Before changing anything, record what the current way costs. Hours,
+          cycle time, error rate, rework. Two weeks of unglamorous numbers.
+        done_when: >
+          You have a figure you would defend to a finance officer.
+      - name: Write the decision that would change
+        what: >
+          Name the specific decision or action that happens differently once
+          this works. If no decision changes, there is nothing to build.
+        done_when: >
+          It is one sentence, and it names a decision rather than a capability.
+      - name: Set a go or no go date
+        what: >
+          Pick a date and a threshold in advance. A pilot with no decision date
+          does not end, it just gets quieter.
+        done_when: >
+          The date and the number are written where both parties can see them.
 
   - name: "Phase 1 · Find it"
+    short: "Find it"
+    slug: find-it
     becomes_possible: >
       Work can start without an archaeology expedition. What you own is known,
       located and owned by someone.
@@ -56,8 +102,44 @@ phases:
     skipping_costs: >
       Every project pays the same discovery cost again, and one person quietly
       becomes a single point of failure because only they know where things are.
+    you_are_here_if:
+      - "The information lives across shared drives, inboxes and spreadsheets."
+      - "Finding the right file means knowing which colleague to ask."
+      - "Settling a disagreement between two reports takes days and several people."
+    mistake: >
+      Buying a catalogue product and calling it done. A catalogue nobody
+      maintains is a second thing to keep up to date, not an answer.
+    moves:
+      - name: Inventory before you integrate
+        what: >
+          List what actually exists, where it lives and who owns it. A
+          spreadsheet is a perfectly good first catalogue. The value is in
+          having looked, not in the tooling.
+        done_when: >
+          The list covers everything the work touches, and every row has a name
+          against it.
+      - name: Name an owner per source, not per system
+        what: >
+          Ownership follows the meaning of the data, not the software it sits
+          in. The person who would notice it was wrong is the owner.
+        done_when: >
+          Every row on the inventory has a person who would notice.
+      - name: Kill the copies you can
+        what: >
+          Most estates carry several versions of the same extract because
+          someone once needed it differently. Retire what nothing reads.
+        done_when: >
+          You know which copies are load bearing and which were inertia.
+      - name: Make one path findable end to end
+        what: >
+          Do not boil the ocean. Take the single path the work depends on and
+          make it locatable without a human in the loop.
+        done_when: >
+          Someone new can follow it unaided.
 
   - name: "Phase 2 · Agree it"
+    short: "Agree it"
+    slug: agree-it
     becomes_possible: >
       Numbers stop being negotiable. The things you found mean one thing across
       systems, so an automated answer can be trusted.
@@ -67,8 +149,43 @@ phases:
     skipping_costs: >
       Reconciliation becomes somebody's permanent job, and any automated output
       inherits the disagreement and gets blamed for it.
+    you_are_here_if:
+      - "Two systems hold different versions of the same customer or product."
+      - "Meetings spend time arguing about whose figure is right."
+      - "Somebody re-keys or reconciles the same information as part of their job."
+    mistake: >
+      Launching a master data programme. You need three definitions, not a
+      governance function. Programmes of that size die before they decide
+      anything.
+    moves:
+      - name: Pick three entities, not thirty
+        what: >
+          Choose the three things the business argues about most. Customer,
+          product, and whatever the third one is in your world.
+        done_when: >
+          The three are named and everyone agrees they are the right three.
+      - name: Write one definition each
+        what: >
+          A paragraph per entity saying what counts and what does not, with the
+          edge cases that actually come up. Plain language, not a data model.
+        done_when: >
+          Two people from different departments read it and agree.
+      - name: Name the system of record
+        what: >
+          For each entity, one system wins. Everything else is a copy, and
+          copies do not get to disagree.
+        done_when: >
+          You can say which system is authoritative without hedging.
+      - name: Make the disagreement visible
+        what: >
+          Count how often the systems differ, and publish the number. What gets
+          counted stops being an argument and starts being a backlog.
+        done_when: >
+          The gap has a number and somebody watches it.
 
   - name: "Phase 3 · Trace it"
+    short: "Trace it"
+    slug: trace-it
     becomes_possible: >
       The real process, exceptions included, leaves a record. Now there is
       something concrete to learn from and to automate against.
@@ -78,8 +195,42 @@ phases:
     skipping_costs: >
       Automation captures the documented tenth of the job and misses the rest,
       and the people doing the work conclude the tool does not understand it.
+    you_are_here_if:
+      - "The process lives in people's heads or on paper."
+      - "The normal path is written down but the exceptions are not."
+      - "Nearly every case has something special about it."
+    mistake: >
+      Automating the documented process. The documented process is the tidy
+      tenth. The exceptions are the job, and they are where the value is.
+    moves:
+      - name: Follow the work, do not ask about it
+        what: >
+          Sit with the people doing it for a week. What they describe and what
+          they do are different documents, and the gap is the product.
+        done_when: >
+          You have written down at least three steps nobody mentioned.
+      - name: Log the exceptions first
+        what: >
+          Capture the awkward cases before the normal ones. They are rarer,
+          harder to remember and worth more.
+        done_when: >
+          You have a month of real exceptions with what was decided and why.
+      - name: Instrument the handoffs
+        what: >
+          Most delay lives between people, not inside a step. Timestamp the
+          boundaries before optimising anything inside them.
+        done_when: >
+          You know where the waiting actually happens.
+      - name: Keep the record where the work happens
+        what: >
+          A trace that requires a separate act of recording will not survive a
+          busy week. It has to fall out of doing the job.
+        done_when: >
+          Nobody has to remember to log anything.
 
   - name: "Phase 4 · Ship it"
+    short: "Ship it"
+    slug: ship-it
     becomes_possible: >
       It reaches production and stays there. It passes review, and it survives
       the person who built it leaving.
@@ -89,6 +240,39 @@ phases:
     skipping_costs: >
       A demo that is permanently two weeks from production, and a rebuild
       proposed within eighteen months.
+    you_are_here_if:
+      - "A security, legal or procurement review has stalled it."
+      - "There is no written answer to where the data goes or who can see it."
+      - "If the person who built it left, it would stop."
+    mistake: >
+      Treating review as paperwork at the end. The questions are knowable in
+      advance, and answering them late is what turns two weeks into six months.
+    moves:
+      - name: Write the answer before you are asked
+        what: >
+          Four pages: what data flows where, who can see it, how long it is
+          kept, and what the audit trail contains. Written once, reused every
+          time.
+        done_when: >
+          You could hand it to a reviewer without preparing anything else.
+      - name: Decide who owns it in production
+        what: >
+          Not who built it. Who keeps it running, and how much of their week
+          that is. Responsibility on top of a full job is not ownership.
+        done_when: >
+          The time is in someone's week, not on top of it.
+      - name: Get a second pair of hands in
+        what: >
+          A system one person can run is a system with a leaving date. Someone
+          else has to have changed it, at least once, before you call it live.
+        done_when: >
+          Two people have deployed a change.
+      - name: Agree what would make you turn it off
+        what: >
+          The conditions under which it stops. Agreeing them while everyone is
+          calm is much easier than during the incident.
+        done_when: >
+          The rule is written and both sides have read it.
 
 hypotheses:
   - id: no_decision_owner

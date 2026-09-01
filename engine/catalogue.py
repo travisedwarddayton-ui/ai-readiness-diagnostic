@@ -71,12 +71,28 @@ def _phase(d: Dict, i: int) -> Phase:
         name = d["name"]
     except (KeyError, TypeError) as e:
         raise CatalogueError(f"phase {i}: missing {e}") from e
+    moves = tuple(
+        {
+            "name": " ".join(str(m.get("name", "")).split()),
+            "what": " ".join(str(m.get("what", "")).split()),
+            "done_when": " ".join(str(m.get("done_when", "")).split()),
+        }
+        for m in (d.get("moves") or [])
+    )
+    for m in moves:
+        if not (m["name"] and m["what"] and m["done_when"]):
+            raise CatalogueError(f"phase {i}: every move needs a name, a what and a done_when")
     return Phase(
         index=i,
         name=str(name),
         becomes_possible=" ".join(str(d.get("becomes_possible", "")).split()),
         exit_condition=" ".join(str(d.get("exit_condition", "")).split()),
         skipping_costs=" ".join(str(d.get("skipping_costs", "")).split()),
+        short=str(d.get("short", name)),
+        slug=str(d.get("slug", "")),
+        you_are_here_if=tuple(" ".join(str(x).split()) for x in (d.get("you_are_here_if") or [])),
+        mistake=" ".join(str(d.get("mistake", "")).split()),
+        moves=moves,
     )
 
 
