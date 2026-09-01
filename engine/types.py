@@ -91,6 +91,9 @@ class Phase:
     moves: Tuple[Dict[str, str], ...] = ()
     # Optional pull quote. Available to any phase; nothing is special cased.
     quote: Dict[str, str] = field(default_factory=dict)
+    # The concrete artefact the phase produces. A phase whose outcome cannot be
+    # named is a phase nobody can tell they have finished.
+    outcome: Dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

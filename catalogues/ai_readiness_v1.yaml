@@ -50,6 +50,22 @@ phases:
     becomes_possible: >
       Progress becomes measurable. Someone is accountable for the outcome, and
       there is a number describing how things stand today.
+    # The concrete thing you hold up to say the phase is done. Every phase has
+    # one; a phase whose outcome cannot be named is a phase nobody can finish.
+    outcome:
+      artefact: One page, four lines
+      what: >
+        The owner, today's number, the decision that changes when this works,
+        and the date you decide. Four lines, one page, signed by the person
+        named on it. If it needs a second page, the phase is not done, it has
+        been widened.
+      not_this: >
+        Not an org chart and not a RACI. Both describe who is involved.
+        Neither names who is answerable, and a RACI in particular spreads
+        accountability across enough boxes that none of them carries it.
+        Stewardship, in the DAMA sense of a named owner per data source, comes
+        in Find it and Agree it. This phase is about the business outcome, not
+        the data.
     exit_condition: >
       One named person's objective improves if this works, and you can state
       today's cost or cycle time as a figure rather than an impression.
@@ -108,6 +124,16 @@ phases:
     becomes_possible: >
       Work can start without an archaeology expedition. What you own is known,
       located and owned by someone.
+    outcome:
+      artefact: An inventory
+      what: >
+        Every source the work touches, where it actually lives, and one named
+        person against each row. A spreadsheet is a perfectly good first
+        catalogue. This is where data stewardship starts, because a steward
+        without an inventory has nothing to steward.
+      not_this: >
+        Not a catalogue product. Buying one before you know what you have
+        gives you a second thing to keep up to date.
     exit_condition: >
       A new starter can find the right dataset or document without asking a
       colleague which one it is.
@@ -155,6 +181,14 @@ phases:
     becomes_possible: >
       Numbers stop being negotiable. The things you found mean one thing across
       systems, so an automated answer can be trusted.
+    outcome:
+      artefact: Three definitions
+      what: >
+        Three entities, a paragraph each saying what counts and what does not,
+        one system of record, and one named owner. Three pages at most.
+      not_this: >
+        Not a master data programme and not a governance function. Both are
+        how this turns into two years of meetings.
     exit_condition: >
       The three entities that matter most have one authoritative definition and
       one named owner each.
@@ -201,6 +235,15 @@ phases:
     becomes_possible: >
       The real process, exceptions included, leaves a record. Now there is
       something concrete to learn from and to automate against.
+    outcome:
+      artefact: A month of the real process
+      what: >
+        The actual steps as performed, including the awkward cases and what was
+        decided in each, captured where the work happens rather than in a
+        separate act of recording.
+      not_this: >
+        Not a process map drawn in a workshop. That is what people say they do,
+        which is a different document from what they do.
     exit_condition: >
       You could reconstruct how a piece of work actually happened, including the
       awkward cases, from the record rather than from memory.
@@ -246,6 +289,15 @@ phases:
     becomes_possible: >
       It reaches production and stays there. It passes review, and it survives
       the person who built it leaving.
+    outcome:
+      artefact: Four pages and a second pair of hands
+      what: >
+        A written answer covering what data flows where, who can see it, how
+        long it is kept and what the audit trail holds, plus a second person who
+        has deployed a change to it.
+      not_this: >
+        Not a sign off email. A sign off nobody can reconstruct the basis for
+        has to be obtained again next time.
     exit_condition: >
       Security and legal have signed it off against a written answer, and more
       than one person can keep it running.

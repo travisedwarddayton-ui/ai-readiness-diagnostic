@@ -154,6 +154,16 @@ a{color:var(--blue-link)}
 .rung p{margin:0;color:var(--text);font-size:15px;max-width:70ch}
 .rung .go{color:var(--blue-link);font-size:14px;font-weight:600;white-space:nowrap;align-self:center}
 
+.outcome{border:1px solid var(--blue);margin:18px 0 6px}
+.outcome .hd{background:var(--blue);color:#fff;padding:9px 20px;font-size:12px;
+  font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.outcome .in{padding:18px 22px}
+.outcome .art{font-family:var(--display);font-size:24px;font-weight:600;color:var(--ink);
+  letter-spacing:-.02em;margin-bottom:8px}
+.outcome p{margin:0 0 10px;max-width:64ch}
+.outcome .nope{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:11px;margin:0}
+.outcome .nope b{color:#a8522c;font-weight:600}
+
 .pull{border-left:4px solid var(--blue);padding:4px 0 4px 22px;margin:22px 0 24px}
 .pull blockquote{margin:0;font-family:var(--display);font-size:23px;line-height:1.32;
   color:var(--ink);font-weight:400;letter-spacing:-.02em;max-width:26ch}
@@ -280,6 +290,14 @@ def phase_page(cat, p) -> str:
 
     b.append('<h2><span class="bar"></span>What this phase buys you</h2>')
     b.append(f'<p class="lede">{e(p.becomes_possible)}</p>')
+    if p.outcome.get("artefact"):
+        b.append('<div class="outcome"><div class="hd">What you end up with</div><div class="in">')
+        b.append(f'<div class="art">{e(p.outcome["artefact"])}</div>')
+        b.append(f"<p>{e(p.outcome['what'])}</p>")
+        if p.outcome.get("not_this"):
+            b.append(f'<p class="nope"><b>Not this.</b> {e(p.outcome["not_this"])}</p>')
+        b.append("</div></div>")
+
     b.append(f'<div class="done"><div class="lab">You are done when</div><p>{e(p.exit_condition)}</p></div>')
     b.append(f'<div class="warn"><div class="lab">What skipping it costs</div><p>{e(p.skipping_costs)}</p></div>')
 
@@ -343,7 +361,9 @@ def index_page(cat) -> str:
     for p in cat.phases:
         b.append(f'<a class="rung" href="/roadmap/{e(p.slug)}">')
         b.append(f'<span class="num">{p.index}</span>')
-        b.append(f"<span><h3>{e(p.short)}</h3><p>{e(p.becomes_possible)}</p></span>")
+        art = (f'<p style="color:var(--blue-link);font-weight:600;margin-top:6px">'
+               f'You end up with: {e(p.outcome["artefact"])}</p>') if p.outcome.get("artefact") else ""
+        b.append(f"<span><h3>{e(p.short)}</h3><p>{e(p.becomes_possible)}</p>{art}</span>")
         b.append('<span class="go">Read it</span></a>')
     b.append("</div>")
 

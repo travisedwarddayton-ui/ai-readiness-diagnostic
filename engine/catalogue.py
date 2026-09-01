@@ -93,6 +93,15 @@ def _phase(d: Dict, i: int) -> Phase:
         # being able to say where a claim came from.
         raise CatalogueError(f"phase {i}: a quote needs both text and source")
 
+    o = d.get("outcome") or {}
+    outcome = {
+        "artefact": " ".join(str(o.get("artefact", "")).split()),
+        "what": " ".join(str(o.get("what", "")).split()),
+        "not_this": " ".join(str(o.get("not_this", "")).split()),
+    } if o else {}
+    if outcome and not (outcome["artefact"] and outcome["what"]):
+        raise CatalogueError(f"phase {i}: an outcome needs both an artefact and a what")
+
     return Phase(
         index=i,
         name=str(name),
@@ -105,6 +114,7 @@ def _phase(d: Dict, i: int) -> Phase:
         mistake=" ".join(str(d.get("mistake", "")).split()),
         moves=moves,
         quote=quote,
+        outcome=outcome,
     )
 
 

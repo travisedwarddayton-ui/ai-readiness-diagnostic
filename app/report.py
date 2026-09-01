@@ -253,6 +253,9 @@ def _phase_block(p: Dict) -> str:
     h += f'<div class="status">{_e(status)}</div>'
     h += f"<h3>{_e(p['name'])}</h3>"
     h += f"<p>{_e(p['becomes_possible'])}</p>"
+    if p.get("outcome_artefact"):
+        h += (f'<div class="exit"><b>You end up with:</b> {_e(p["outcome_artefact"])}. '
+              f'{_e(p.get("outcome_what", ""))}</div>')
     h += f'<div class="exit"><b>Done when:</b> {_e(p["exit_condition"])}</div>'
     if p["status"] != "cleared":
         h += f'<div class="exit"><b>Skipping it costs:</b> {_e(p["skipping_costs"])}</div>'
