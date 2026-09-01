@@ -20,12 +20,12 @@ import time
 from collections import defaultdict, deque
 from typing import Deque, Dict, Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import report, store
+from . import mailer, report, store
 from .config import settings
 from .graph import catalogue, turn
 from .llm import healthy
@@ -181,7 +181,7 @@ async def answer(body: AnswerBody, request: Request):
 
 
 @app.get("/report/{session_id}.pdf")
-async def download(session_id: str, request: Request):
+async def download(session_id: str, request: Request, background: BackgroundTasks):
     """The forwardable artefact. The session id is the access control: it is an
     unguessable token and it is never listed anywhere, so possession of the link
     is possession of the result."""
@@ -203,6 +203,17 @@ async def download(session_id: str, request: Request):
 
     cause = (s.verdict.get("primary") or {}).get("id", "diagnostic")
     name = f"readiness-diagnostic-{cause}-{s.reference or 'result'}.pdf"
+
+    # Someone thinking the report is worth keeping is the strongest signal this
+    # funnel produces, so it goes to a person rather than waiting in a table.
+    # In the background and fail open: the download never depends on SMTP.
+    if not s.report_mailed:
+        s.report_mailed = True
+        background.add_task(
+            mailer.send_report, pdf, s.verdict,
+            reference=s.reference, sector=s.sector,
+            stop_reason=s.stop_reason, filename=name,
+        )
     return Response(
         content=pdf,
         media_type="application/pdf",

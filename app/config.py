@@ -17,6 +17,22 @@ def _int(name: str, default: int) -> int:
         return default
 
 
+def _secret(name: str, file_name: str) -> str:
+    """A secret given directly, or read from the file the env points at. Pointing
+    at the one file that already holds it beats copying it into a second."""
+    direct = os.getenv(name, "")
+    if direct:
+        return direct
+    path = os.getenv(file_name, "")
+    if not path:
+        return ""
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
 def _csv(name: str, default: str) -> List[str]:
     return [v.strip() for v in os.getenv(name, default).split(",") if v.strip()]
 
@@ -60,6 +76,16 @@ class Settings:
         "RDX_LAKEHOUSE_URI", "/mnt/projects/Deathstar-Lakehouse/lance/RealtimeData"
     )
     persist_enabled: bool = os.getenv("RDX_PERSIST", "1") == "1"
+
+    # ---- email, through the local Proton Bridge on loopback ----
+    # ⚠️ A Sieve rule files these into Folders/RealTimeData, not INBOX.
+    email_enabled: bool = os.getenv("RDX_EMAIL", "0") == "1"
+    smtp_host: str = os.getenv("RDX_SMTP_HOST", "127.0.0.1")
+    smtp_port: int = _int("RDX_SMTP_PORT", 1025)
+    smtp_user: str = os.getenv("RDX_SMTP_USER", "")
+    smtp_pass: str = field(default_factory=lambda: _secret("RDX_SMTP_PASS", "RDX_SMTP_PASS_FILE"))
+    mail_from: str = os.getenv("RDX_MAIL_FROM", "travis.dayton@realtimedata.ai")
+    mail_to: str = os.getenv("RDX_MAIL_TO", "travis.dayton@realtimedata.ai")
 
     # ---- privacy ----
     ip_hash_salt: str = os.getenv("RDX_IP_SALT", "")

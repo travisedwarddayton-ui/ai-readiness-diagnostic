@@ -32,6 +32,8 @@ class Session:
     verdict: Optional[Dict] = None
     reference: str = ""
     stop_reason: str = ""
+    # One download event per session, however many times they press the button.
+    report_mailed: bool = False
 
 
 class SessionStore:

@@ -251,3 +251,49 @@ Phase content was extended to carry the decomposition: `short`, `slug`,
 
 Still nothing emailed, still no address captured, still linked from nowhere on
 the apex, and the catalogue including the phase copy remains UNVALIDATED.
+
+---
+
+# Update: a downloaded report reaches a person
+
+`GET /report/<session>.pdf` now mails the report to the studio, once per
+session, with the PDF attached and the whole finding repeated in the body so it
+is readable on a phone without opening anything.
+
+## Posture, and it is the opposite of the lakehouse write
+
+- **Fail open.** The send runs as a FastAPI background task and every exception
+  is swallowed. The visitor's download must never depend on SMTP.
+- **Once per session.** `Session.report_mailed` guards it, so three clicks are
+  one event. Verified by clicking download twice and finding exactly one send in
+  the log.
+
+## Verified end to end, not just accepted by SMTP
+
+Ran a live interview, downloaded twice, then read the message back over IMAP:
+
+    SUBJECT : Report taken: The information cannot be found (59%), Phase 1 · Find it
+    ATTACHED: readiness-diagnostic-data_not_retrievable-89493c7f.pdf, 41,819 bytes
+    PDF ok  : True
+
+## Two things that will confuse the next person
+
+1. **It lands in `Folders/RealTimeData`, not INBOX.** A Sieve rule on the
+   account files it there. Travis asked for "my inbox"; this is where it
+   actually goes, and changing that means changing the Sieve rule, not the code.
+2. **`IMAP SEARCH SUBJECT "Report taken"` returns nothing.** The subject carries
+   a middot, so the whole header is RFC 2047 encoded and Bridge searches the raw
+   bytes. This produced a five minute false negative during verification. Fetch
+   headers and decode rather than trusting SEARCH.
+
+## What this does NOT do
+
+No visitor address is captured at download. The page promises no sign up and
+means it, so this is an alert saying somebody took a report and what it said,
+not a lead anyone can reply to. The body says so in as many words so it is never
+mistaken for one. It becomes contactable only if they go on to the commission
+form, which arrives separately with their address on it.
+
+Config lives in `~/.config/readiness-diagnostic/env` (600). The Bridge password
+is not copied there; `RDX_SMTP_PASS_FILE` points at the one file on this box
+that already holds it, same as the ask service.
