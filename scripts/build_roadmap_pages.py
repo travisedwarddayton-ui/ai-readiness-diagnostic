@@ -315,10 +315,8 @@ def index_page(cat) -> str:
     b.append('<div class="masthead">')
     b.append('<div class="eyebrow">Free</div>')
     b.append("<h1>The data roadmap</h1>")
-    b.append("<p>Five phases, in the order they have to happen. The order is a property "
-             "of the work rather than of your business: each phase is what makes the next "
-             "one hold. Most companies are a phase or two earlier than they believe, and "
-             "are buying tools for a phase they have not reached.</p>")
+    b.append("<p>The five things you need to start seeing the benefits of AI in your "
+             "company.</p>")
     b.append("</div>")
 
     b.append('<div class="cols">')
