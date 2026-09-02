@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import html
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -434,6 +435,25 @@ def main() -> None:
     for f in written:
         print(f"  {f}  {f.stat().st_size // 1024} KB")
     print(f"{len(written)} pages from {CATALOGUE.name} v{cat.version}")
+
+    reinstall_visitor_beacon()
+
+
+def reinstall_visitor_beacon() -> None:
+    """A page written here has just lost the visitor beacon, because the tag is
+    installed into public/ and this template does not carry it. The site owns
+    the tag; re-running its installer is idempotent and covers the whole site,
+    so there is no second copy of the markup to drift."""
+    installer = Path(DEFAULT_OUT).parent.parent / "scripts" / "visitor_beacon.py"
+    if not installer.exists():
+        print(f"! visitor beacon installer missing at {installer}; "
+              "regenerated pages are not counted")
+        return
+    r = subprocess.run([sys.executable, str(installer), "--install"],
+                       capture_output=True, text=True)
+    print("  visitor beacon: " + (r.stdout.strip().splitlines() or ["no output"])[-1])
+    if r.returncode:
+        print("! visitor beacon install reported a problem: " + r.stderr.strip()[:300])
 
 
 if __name__ == "__main__":
