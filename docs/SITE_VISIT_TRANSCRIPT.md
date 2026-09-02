@@ -64,7 +64,7 @@ of you will call me about it, and most of you will not, and that is a completely
 fine trade for me because the ones who call already know what is wrong before we
 start
 
-now the design of this thing matters and I want to give you thirty seconds on it
+now the design of this thing matters and I want to give you a minute on it
 because it changes how much you should trust the answer
 
 it asks at most fourteen questions and it stops as soon as one cause is clearly
@@ -74,12 +74,32 @@ deliberate, because rate your data governance one to five is worthless, everybod
 scores themselves a three, but when did somebody last argue about which number
 was right is unfakeable, you either remember the meeting or you do not
 
-and the method underneath it is not mine, it is a technique called analysis of
-competing hypotheses, and it comes out of the CIA, a man named Richards Heuer
-wrote it up for intelligence analysts, and the entire point of it is to stop you
-falling in love with your first theory, because it does not ask does the evidence
-fit my idea, it asks which of these eight ideas does the evidence rule out, and
-that is a completely different question and it gets a completely different answer
+now here is what this is not, and I am going to be aggressive about this because
+it is the thing that has poisoned this whole category, it does not give you a
+score, it does not come back and tell you that you are a two point seven out of
+five on AI maturity, and I want you to actually stop and think about what you
+would do with that number, because the answer is nothing, you can do nothing with
+a two point seven, you cannot take it to your board, you cannot take it to your
+finance director, you cannot put it in somebody's objectives, it is a number that
+exists so that somebody can sell you the number that comes after it
+
+a score is a vanity metric, and a vanity metric is a thing that makes you feel
+measured without making you decide anything
+
+so this does not give you a score, it gives you a cause and a rung, and you can
+act on both of those tomorrow morning
+
+and I know what some of you are thinking, six minutes, come on Travis, how
+serious can six minutes be, and I get it, and here is my honest answer, the
+reason it takes six minutes is not that the problem is simple, it is that the
+questions are good, and good questions are short, it is like going to a doctor,
+a doctor does not need three weeks with you to know something is wrong, they need
+about four minutes and the right four questions, the three weeks is for working
+out exactly how bad it is and what to do about it, and that is a different job
+and it costs different money
+
+so, six minutes to find out which rung you are on, and then the real work is the
+real work
 
 all right so let us run it, I am going to answer as <COMPANY> would answer, in
 their words, the way the owner actually talks, because you can type whatever you
