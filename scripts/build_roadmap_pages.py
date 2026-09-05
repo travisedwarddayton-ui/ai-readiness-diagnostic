@@ -444,6 +444,7 @@ def main() -> None:
 
     reinstall_visitor_beacon()
     reinstall_social_fabs()
+    reinstall_google_tag()
 
 
 def reinstall_social_fabs() -> None:
@@ -458,6 +459,20 @@ def reinstall_social_fabs() -> None:
     print("  social buttons: " + (r.stdout.strip().splitlines() or ["no output"])[-1])
     if r.returncode:
         print("! social buttons install reported a problem: " + r.stderr.strip()[:300])
+
+
+def reinstall_google_tag() -> None:
+    """Same reasoning again: the site owns the Google tag (Ads account
+    AW-326386370) and installs it after <head> on every page; a regenerated
+    page has just lost it."""
+    installer = Path(DEFAULT_OUT).parent.parent / "scripts" / "google_tag.py"
+    if not installer.exists():
+        print(f"! google tag installer missing at {installer}; regenerated pages carry no Google tag")
+        return
+    r = subprocess.run([sys.executable, str(installer), "--install"], capture_output=True, text=True)
+    print("  google tag: " + (r.stdout.strip().splitlines() or ["no output"])[-1])
+    if r.returncode:
+        print("! google tag install reported a problem: " + r.stderr.strip()[:300])
 
 
 def reinstall_visitor_beacon() -> None:
