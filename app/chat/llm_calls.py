@@ -70,6 +70,11 @@ async def classify_grounded(item: Evidence, message: str, question_asked: str = 
         "required": ["state_id", "quote", "confident"],
         "additionalProperties": False,
     }
+    # A click on an option arrives as the label itself: no model needed.
+    text = (message or "").strip()
+    for st in item.states:
+        if text == st.id or text.lower() == st.label.lower():
+            return {"evidence_id": item.id, "state_id": st.id, "quote": text, "confident": not st.unknown, "source": "scope"}
     options = "\n".join(f"- {s.id}: {s.label}" for s in item.states)
     user = (f"Question:\n{question_asked or ' '.join(item.prompt.split())}\n\n"
             f"Their message:\n{message}\n\nOptions:\n{options}")
@@ -143,4 +148,25 @@ async def narrate(facts: Dict, findings: Sequence[str]) -> Optional[str]:
                            temperature=0.3, max_tokens=420)).strip()
     except LLMUnavailable as e:
         log.warning("narration unavailable: %s", e)
+        return None
+
+
+VERIFY_SYSTEM = """You check one reading taken from a person's message.
+
+You are given a question, and a quote from the message that was used to answer it.
+Say whether the quote genuinely answers THAT question. A quote about a different
+matter, however related, does not. Return JSON only."""
+
+
+async def verify_claim(item: Evidence, quote: str) -> Optional[bool]:
+    """Independent second reading, blind to the state chosen. None when the model is down."""
+    schema = {"type": "object", "properties": {"answers_question": {"type": "boolean"}},
+              "required": ["answers_question"], "additionalProperties": False}
+    user = f"Question:\n{' '.join(item.prompt.split())}\n\nQuote from the message:\n{quote}"
+    try:
+        raw = await chat([{"role": "system", "content": VERIFY_SYSTEM}, {"role": "user", "content": user}],
+                         temperature=0.0, max_tokens=30, json_schema=schema, schema_name="verify")
+        return bool(json.loads(raw).get("answers_question", False))
+    except (LLMUnavailable, json.JSONDecodeError, TypeError, AttributeError) as e:
+        log.warning("verify unavailable for %s: %s", item.id, e)
         return None

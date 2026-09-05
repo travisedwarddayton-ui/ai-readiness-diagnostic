@@ -89,7 +89,7 @@ def fan_out(state: ChatState):
     """One classification per candidate item, in parallel."""
     cands = state.get("candidates") or []
     if not cands:
-        return "ground_gate"
+        return "verify"
     return [Send("classify", {"message": state["message"], "evidence_id": c,
                               "question_asked": state.get("question_asked", "") if c == state.get("pending") else ""})
             for c in cands]
@@ -102,6 +102,29 @@ async def classify(payload: Dict) -> Dict:
     return {"claims": [claim]}
 
 
+# ----------------------------------------------------------------------- verify
+async def verify(state: ChatState) -> Dict:
+    """Second, independent reading of every quoted claim: does the quote answer
+    the question at all. Heuer's discipline applied to the reader itself: a
+    confident reading of the wrong sentence is manufactured evidence."""
+    cat = _cat()
+    out: List[Claim] = []
+    for c in state.get("claims") or []:
+        if c.get("source") != "scope" or not c.get("quote") or not c.get("confident"):
+            out.append(c)
+            continue
+        item = cat.item(c["evidence_id"])
+        if c["state_id"] == unknown_state(item) or _norm(c["quote"]) == _norm(item.state(c["state_id"]).label):
+            out.append(c)          # option clicks verify themselves
+            continue
+        ok = await llm_calls.verify_claim(item, c["quote"])
+        if ok is False:
+            out.append({**c, "confident": False, "why": "quote does not answer the question"})
+        else:
+            out.append(c)
+    return {"claims_verified": out}
+
+
 # ------------------------------------------------------------------ ground gate
 def ground_gate(state: ChatState) -> Dict:
     cat = _cat()
@@ -110,7 +133,11 @@ def ground_gate(state: ChatState) -> Dict:
     grounded: List[Claim] = []
     dropped: List[Dict] = []
     seen = set()
-    for c in state.get("claims") or []:
+    verified = state.get("claims_verified") or []
+    seen_ids = {(c["evidence_id"], c.get("source")) for c in verified}
+    # refine claims arrive after verification and join the verified list untouched
+    pool = verified + [c for c in (state.get("claims") or []) if (c["evidence_id"], c.get("source")) not in seen_ids and c.get("source") == "refine"]
+    for c in pool:
         item = cat.item(c["evidence_id"])
         unk = unknown_state(item)
         if c["evidence_id"] in seen:
@@ -119,7 +146,7 @@ def ground_gate(state: ChatState) -> Dict:
             dropped.append({**c, "why": "unknown"})
             continue
         if not c.get("confident"):
-            dropped.append({**c, "why": "not confident"})
+            dropped.append({**c, "why": c.get("why") or "not confident"})
             continue
         if c.get("source") != "refine" and _norm(c.get("quote")) not in msg:
             dropped.append({**c, "why": "quote not in message"})

@@ -60,6 +60,9 @@ class FakeModel:
                 if s.id in enum:
                     return json.dumps({"state_id": s.id, "quote": s.label, "confident": True})
             return json.dumps({"state_id": enum[-1], "quote": "", "confident": False})
+        if schema_name == "verify":
+            q = user.split("Quote from the message:\n", 1)[1].strip().lower()
+            return json.dumps({"answers_question": any(s.label.lower() == q for e in CAT.evidence for s in e.states)})
         if schema_name == "classification":  # app.interpret.classify (refine path)
             answer = user.split("Their answer:\n", 1)[1].split("\n\nOptions:")[0]
             enum = json_schema["properties"]["state_id"]["enum"]
@@ -136,7 +139,8 @@ def test_grounding_drops_invented_quote(fake, monkeypatch):
         return [items[0].id]
     monkeypatch.setattr(llm_calls, "scope", scope_all)
     out = _run({**_session(), "message": "hello there"})
-    assert all(d["why"] == "quote not in message" for d in out["dropped"] if d.get("source") == "scope")
+    reasons = {d["why"] for d in out["dropped"] if d.get("source") == "scope"}
+    assert reasons and reasons <= {"quote not in message", "quote does not answer the question"}
     assert not [c for c in out["grounded"] if c.get("source") == "scope"]
 
 

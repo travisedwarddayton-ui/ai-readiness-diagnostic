@@ -28,6 +28,7 @@ class ChatState(TypedDict, total=False):
 
     candidates: List[str]
     claims: Annotated[List[Claim], operator.add]
+    claims_verified: List[Claim]
     grounded: List[Claim]
     dropped: List[Dict[str, Any]]
     extract_attempt: int
