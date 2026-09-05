@@ -45,8 +45,13 @@ def _key(session_id: str, observations: List[Dict]) -> str:
 
 
 def _upsert(db, name: str, rows: List[Dict], key_field: str = "key") -> None:
-    if name in db.table_names():
+    # table_names() is paginated in current LanceDB (default limit 10) and the
+    # tenant has grown past that, so existence is tested by opening, not listing.
+    try:
         t = db.open_table(name)
+    except Exception:  # noqa: BLE001  (no such table)
+        t = None
+    if t is not None:
         keys = [r[key_field] for r in rows]
         quoted = ", ".join("'" + k.replace("'", "") + "'" for k in keys)
         try:
