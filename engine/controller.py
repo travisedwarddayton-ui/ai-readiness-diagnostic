@@ -54,15 +54,20 @@ def _valuation_slots(catalogue: Catalogue, observations: Sequence[Observation]) 
     return slots
 
 
-def advance(catalogue: Catalogue, observations: Sequence[Observation]) -> Step:
-    """Decide whether to ask again, and if so what."""
+def advance(catalogue: Catalogue, observations: Sequence[Observation],
+            *, questions_asked: Optional[int] = None) -> Step:
+    """Decide whether to ask again, and if so what.
+
+    `questions_asked` lets a conversational front count the questions it put to
+    the visitor rather than the observations it holds: evidence volunteered in
+    free text must not spend the question budget."""
     posterior = update(catalogue, observations)
     diagnostic_asked = [
         o.evidence_id for o in observations
         if catalogue.item(o.evidence_id).kind == "diagnostic"
     ]
     asked_all = [o.evidence_id for o in observations]
-    n = len(asked_all)
+    n = len(asked_all) if questions_asked is None else questions_asked
 
     # Valuation items are asked once the diagnosis has settled, so that a
     # question spent on cost is never a question stolen from the diagnosis.

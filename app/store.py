@@ -26,6 +26,7 @@ log = logging.getLogger("rdx.store")
 
 SESSIONS = "rdx_sessions"
 ANSWERS = "rdx_answers"
+CHAT_TURNS = "rdx_chat_turns"
 
 
 class StoreUnavailable(RuntimeError):
@@ -122,3 +123,33 @@ def persist_verdict(
         raise StoreUnavailable(str(e)) from e
 
     return key[:8]
+
+
+def persist_chat_turns(*, session_id: str, history: List[Dict], ip_hash: str, channel: str = "chat") -> None:
+    """The conversation's assistant side and the evidence each turn produced.
+    The visitor's words are NOT stored, same rule as rdx_answers: the state is
+    the datum, the free text is where names end up. Idempotent per (session, seq).
+    Failure is logged, never raised: the verdict write is the lead, this is context."""
+    if not settings.persist_enabled or not history:
+        return
+    now = time.time()
+    rows = []
+    for h in history:
+        if h.get("role") != "assistant":
+            continue
+        rows.append({
+            "key": f"{session_id}:{int(h.get('seq', 0))}",
+            "session_id": session_id,
+            "channel": channel,
+            "seq": int(h.get("seq", 0)),
+            "assistant_text": (h.get("text") or "")[:4000],
+            "evidence_ids_json": json.dumps(h.get("evidence_ids") or []),
+            "ip_hash": ip_hash,
+            "created_at": now,
+        })
+    if not rows:
+        return
+    try:
+        _upsert(_db(), CHAT_TURNS, rows)
+    except Exception as e:  # noqa: BLE001
+        log.warning("chat turns not stored for %s: %s", session_id, e)

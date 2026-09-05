@@ -34,6 +34,13 @@ class Session:
     stop_reason: str = ""
     # One download event per session, however many times they press the button.
     report_mailed: bool = False
+    # Conversation channel (the ACH chat). The form leaves these empty.
+    channel: str = "form"
+    history: List[Dict] = field(default_factory=list)
+    turn_seq: int = 0
+    prev_posterior: Dict = field(default_factory=dict)
+    # The events of the last turn, so a repeated turn_seq replays instead of re-running.
+    last_events: List[Dict] = field(default_factory=list)
 
 
 class SessionStore:

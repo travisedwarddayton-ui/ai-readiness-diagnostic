@@ -30,6 +30,7 @@ from .config import settings
 from .graph import catalogue, turn
 from .llm import healthy
 from .sessions import store as sessions
+from .chat import api as chat_api
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("rdx.api")
@@ -222,3 +223,7 @@ async def download(session_id: str, request: Request, background: BackgroundTask
             "Cache-Control": "private, no-store",
         },
     )
+
+
+# The ACH conversation shares the rate limits and the generation semaphore.
+chat_api.install(app, client_hash=client_hash, rate_limit=rate_limit, gen_semaphore=_gen)
