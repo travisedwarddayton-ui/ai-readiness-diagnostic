@@ -213,7 +213,7 @@ def chrome(title: str, description: str, canonical: str, body: str) -> str:
 <meta property="og:image" content="https://realtimedata.ai/img/og-realtimedata.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Realtime Data: AI that reaches production. Barcelona and Alanya.">
+<meta property="og:image:alt" content="Realtime Data: AI agents and automation for your business. Barcelona and Alanya.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://realtimedata.ai/img/og-realtimedata.png">
 <style>{CSS}</style>
