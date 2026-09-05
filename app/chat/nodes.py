@@ -20,7 +20,7 @@ from engine.types import Catalogue
 from ..config import settings
 from ..elicit import _acceptable as wording_acceptable
 from ..graph import catalogue as load_catalogue
-from ..interpret import classify as classify_single, unknown_state
+from ..interpret import unknown_state
 from . import llm_calls
 from .ach import observations_from, view
 from .state import ChatState, Claim
@@ -108,9 +108,12 @@ async def verify(state: ChatState) -> Dict:
     the question at all. Heuer's discipline applied to the reader itself: a
     confident reading of the wrong sentence is manufactured evidence."""
     cat = _cat()
-    out: List[Claim] = []
+    done = {(c["evidence_id"], c.get("source")) for c in state.get("claims_verified") or []}
+    out: List[Claim] = list(state.get("claims_verified") or [])
     for c in state.get("claims") or []:
-        if c.get("source") != "scope" or not c.get("quote") or not c.get("confident"):
+        if (c["evidence_id"], c.get("source")) in done:
+            continue
+        if not c.get("quote") or not c.get("confident"):
             out.append(c)
             continue
         item = cat.item(c["evidence_id"])
@@ -133,11 +136,7 @@ def ground_gate(state: ChatState) -> Dict:
     grounded: List[Claim] = []
     dropped: List[Dict] = []
     seen = set()
-    verified = state.get("claims_verified") or []
-    seen_ids = {(c["evidence_id"], c.get("source")) for c in verified}
-    # refine claims arrive after verification and join the verified list untouched
-    pool = verified + [c for c in (state.get("claims") or []) if (c["evidence_id"], c.get("source")) not in seen_ids and c.get("source") == "refine"]
-    for c in pool:
+    for c in state.get("claims_verified") or []:
         item = cat.item(c["evidence_id"])
         unk = unknown_state(item)
         if c["evidence_id"] in seen:
@@ -148,7 +147,7 @@ def ground_gate(state: ChatState) -> Dict:
         if not c.get("confident"):
             dropped.append({**c, "why": c.get("why") or "not confident"})
             continue
-        if c.get("source") != "refine" and _norm(c.get("quote")) not in msg:
+        if _norm(c.get("quote")) not in msg:
             dropped.append({**c, "why": "quote not in message"})
             continue
         if known.get(c["evidence_id"]) == c["state_id"]:
@@ -169,13 +168,14 @@ def after_ground(state: ChatState) -> str:
 
 
 async def refine_extract(state: ChatState) -> Dict:
-    """The direct answer to the question just asked, through the single item
-    classifier. Exempt from the quote rule: the question names the item."""
+    """One more reading of the message against the question just asked. It
+    goes through the same quote rule and second reading as any other claim:
+    a visitor who did not answer the question gets an honest unknown, not a
+    forced reading."""
     cat = _cat()
     item = cat.item(state["pending"])
-    state_id = await classify_single(item, state.get("message", ""), question_asked=state.get("question_asked", ""))
-    claim: Claim = {"evidence_id": item.id, "state_id": state_id, "quote": "",
-                    "confident": state_id != unknown_state(item), "source": "refine"}
+    claim = await llm_calls.classify_grounded(item, state.get("message", ""), state.get("question_asked", ""))
+    claim = {**claim, "source": "refine"}
     return {"claims": [claim], "extract_attempt": state.get("extract_attempt", 0) + 1}
 
 

@@ -33,7 +33,7 @@ def build():
     g.add_edge("classify", "verify")
     g.add_edge("verify", "ground_gate")
     g.add_conditional_edges("ground_gate", nodes.after_ground, {"refine_extract": "refine_extract", "commit": "commit"})
-    g.add_edge("refine_extract", "ground_gate")
+    g.add_edge("refine_extract", "verify")
     g.add_edge("commit", "ach_update")
     g.add_edge("ach_update", "decide")
     g.add_conditional_edges("decide", nodes.after_decide, {"conclude": "conclude", "word_question": "word_question"})
