@@ -210,6 +210,12 @@ def chrome(title: str, description: str, canonical: str, body: str) -> str:
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{e(canonical)}">
+<meta property="og:image" content="https://realtimedata.ai/img/og-realtimedata.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Realtime Data: AI that reaches production. Barcelona and Alanya.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://realtimedata.ai/img/og-realtimedata.png">
 <style>{CSS}</style>
 </head>
 <body>
@@ -220,7 +226,7 @@ def chrome(title: str, description: str, canonical: str, body: str) -> str:
 <div class="rule4">{squares}</div>
 {body}
 <footer><div class="wrap">
-  Realtime Data Solutions · Barcelona ·
+  Realtime Data Solutions · <a href="/locations#barcelona">Barcelona</a> · <a href="/locations#alanya">Alanya</a> ·
   <a href="/roadmap">The roadmap</a> ·
   <a href="/diagnostic">Free diagnostic</a> ·
   <a href="/#contact">Contact</a>
@@ -437,6 +443,21 @@ def main() -> None:
     print(f"{len(written)} pages from {CATALOGUE.name} v{cat.version}")
 
     reinstall_visitor_beacon()
+    reinstall_social_fabs()
+
+
+def reinstall_social_fabs() -> None:
+    """Same reasoning as the beacon: the site owns the two floating buttons
+    (WhatsApp and Instagram) and installs them on every page; a regenerated
+    page has just lost them."""
+    installer = Path(DEFAULT_OUT).parent.parent / "scripts" / "social_fabs.py"
+    if not installer.exists():
+        print(f"! social buttons installer missing at {installer}; regenerated pages have no buttons")
+        return
+    r = subprocess.run([sys.executable, str(installer), "--install"], capture_output=True, text=True)
+    print("  social buttons: " + (r.stdout.strip().splitlines() or ["no output"])[-1])
+    if r.returncode:
+        print("! social buttons install reported a problem: " + r.stderr.strip()[:300])
 
 
 def reinstall_visitor_beacon() -> None:
