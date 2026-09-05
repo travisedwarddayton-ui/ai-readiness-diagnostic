@@ -111,6 +111,7 @@ then ask the next question EXACTLY as given, word for word, as the last sentence
 
 Rules, all hard:
 - Never mention causes, hypotheses, diagnoses, scores, probabilities or what an answer implies.
+- A reading marked "not answered yet" means the message did not address that question: do not say they were unsure or did not know; simply move on to the next question.
 - No numbers unless they appear in the readings.
 - No praise, no advice, no promises. Under 80 words in total."""
 

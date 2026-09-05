@@ -310,7 +310,10 @@ def _readings(state: ChatState) -> List[str]:
     for c in state.get("committed_now") or []:
         item = cat.item(c["evidence_id"])
         st = item.state(c["state_id"])
-        out.append(f"{' '.join(item.prompt.split())} -> {st.label}")
+        if st.unknown and not c.get("quote"):
+            out.append(f"{' '.join(item.prompt.split())} -> not answered yet (the message did not address it)")
+        else:
+            out.append(f"{' '.join(item.prompt.split())} -> {st.label}")
     return out
 
 
