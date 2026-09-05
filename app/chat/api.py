@@ -27,8 +27,8 @@ log = logging.getLogger("rdx.chat.api")
 router = APIRouter(prefix="/chat")
 
 OPENER = ("Tell me, in your own words, what is not working with your data or your AI: what you tried, "
-          "what happened, and what it costs you. I will keep the competing explanations in view and ask "
-          "only what separates them.")
+          "what happened, and what it costs you. I will ask only what separates the possible explanations, "
+          "and I will not name one until there is enough to go on.")
 
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "Connection": "keep-alive"}
 
@@ -74,7 +74,8 @@ def install(app, *, client_hash, rate_limit, gen_semaphore: asyncio.Semaphore) -
             "opener": opener,
             "question": {"evidence_id": step.evidence.id, "text": text,
                          "options": [{"id": st.id, "label": st.label} for st in step.evidence.states]},
-            "hypotheses": _hypotheses(cat),
+            "hypotheses": [],            # nothing is ranked before the evidence exists
+            "needed": cat.min_questions,
             "budget": cat.max_questions,
         }
 

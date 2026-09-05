@@ -213,11 +213,36 @@ def _merge_events(acc: Dict, new: Dict) -> Dict:
 
 
 # ------------------------------------------------------------------- ach + decide
+def known_readings(cat: Catalogue, rows: Sequence[Dict]) -> int:
+    """Diagnostic observations that actually moved something: unknowns do not count."""
+    n = 0
+    for r in rows:
+        item = cat.item(r["evidence_id"])
+        if item.kind == "diagnostic" and not item.state(r["state_id"]).unknown:
+            n += 1
+    return n
+
+
+def enough_to_show(cat: Catalogue, rows: Sequence[Dict]) -> bool:
+    """No explanation is shown before the catalogue's own minimum has been
+    gathered. Travis, 2026-09-05: results after the first words read as a
+    conclusion, and they are not one."""
+    return known_readings(cat, rows) >= cat.min_questions
+
+
 def ach_update(state: ChatState) -> Dict:
     cat = _cat()
-    v = view(cat, state.get("observations") or [], state.get("prev_posterior") or {})
-    ev = _emit(state, {"type": "hypotheses", "ranked": v["ranked"], "leader": v["leader"],
-                       "against_leader": v["against_leader"], "would_change": v["would_change"]})
+    rows = state.get("observations") or []
+    v = view(cat, rows, state.get("prev_posterior") or {})
+    ready = enough_to_show(cat, rows)
+    if ready:
+        ev = _emit(state, {"type": "hypotheses", "ready": True, "ranked": v["ranked"], "leader": v["leader"],
+                           "against_leader": v["against_leader"], "would_change": v["would_change"],
+                           "readings": known_readings(cat, rows), "needed": cat.min_questions})
+    else:
+        ev = _emit(state, {"type": "hypotheses", "ready": False, "ranked": [], "leader": None,
+                           "against_leader": [], "would_change": [],
+                           "readings": known_readings(cat, rows), "needed": cat.min_questions})
     return {"posterior": v["posterior"], "ranked": v["ranked"],
             "ach": {"matrix": v["matrix"], "against_leader": v["against_leader"], "would_change": v["would_change"],
                     "leader": v["leader"]}, **ev}

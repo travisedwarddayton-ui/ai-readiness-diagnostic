@@ -217,3 +217,12 @@ def test_turn_is_a_pure_function_of_its_inputs(fake):
     b = _run(dict(s))
     assert a["observations"] == b["observations"]
     assert [e["type"] for e in a["events"]] == [e["type"] for e in b["events"]]
+
+
+def test_no_explanation_before_enough_readings(fake):
+    out = _run({**_session(), "message": "We bought a tool before we had a problem."})
+    hy = [e for e in out["events"] if e["type"] == "hypotheses"]
+    assert hy and hy[-1]["ready"] is False and hy[-1]["ranked"] == [] and hy[-1]["leader"] is None
+    out2, _ = _converse(SCENARIOS["no_baseline"], fake)
+    seen_ready = [e for e in out2["events"] if e["type"] == "hypotheses" and e["ready"]]
+    assert seen_ready and seen_ready[-1]["readings"] >= CAT.min_questions

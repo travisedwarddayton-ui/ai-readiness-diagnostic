@@ -38,7 +38,7 @@ def test_conversation_over_http(client):
     assert r.status_code == 200, r.text
     d = r.json()
     sid, q = d["session_id"], d["question"]
-    assert d["opener"].endswith(q["text"]) and len(d["hypotheses"]) == len(T.CAT.hypotheses)
+    assert d["opener"].endswith(q["text"]) and d["hypotheses"] == [] and d["needed"] == T.CAT.min_questions
 
     scenario = T.SCENARIOS["no_decision_owner"]
     seq, finished, done = 0, False, None
