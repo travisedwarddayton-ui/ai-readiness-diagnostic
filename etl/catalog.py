@@ -58,12 +58,29 @@ MODEL = {
             "by nothing and is a finding rather than missing data."
         ),
     },
+    "rdx_chat_turns": {
+        "layer": "2-detail",
+        "grain": "one row per assistant turn of the ACH diagnosis conversation, ordered by seq",
+        "role": "The conversation channel of the same diagnostic: what the assistant said and which evidence each turn produced.",
+        "answers": (
+            "How many turns a conversation takes, how much evidence free text yields per "
+            "turn versus the form, and where people stop."
+        ),
+        "gotchas": (
+            "The visitor's own words are NOT stored, same rule as rdx_answers; only the "
+            "assistant text and the evidence ids committed that turn (evidence_ids_json). "
+            "A conversation session ALSO has its rdx_sessions and rdx_answers rows "
+            "(written at the verdict), joined on session_id; rows here exist only for "
+            "finished conversations. The homepage box has used this channel since "
+            "2026-09-05; the /diagnostic form does not write here."
+        ),
+    },
 }
 
 
 def main() -> None:
     db = lancedb.connect(settings.lakehouse_uri)
-    existing = set(db.table_names())
+    existing = set(db.table_names(limit=1000)) if 'limit' in db.table_names.__code__.co_varnames else set(db.table_names())
 
     rows = []
     for name, meta in MODEL.items():
