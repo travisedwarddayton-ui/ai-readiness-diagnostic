@@ -52,3 +52,17 @@ now tested by opening the table. `etl/catalog.py` had the same listing call.
 - Rate limits are the form's; the conversation costs up to eight model calls a
   turn, so `RDX_MAX_CONCURRENCY` (4) is the real ceiling under load.
 - Merge to main of this repo, and of the earlier generator branch.
+
+## Later the same evening
+- Travis: "we don't need the explanation before we have gathered the right
+  information; it seems to be generating results on the first words." The
+  ranking, the evidence against the leader and what would change it are now
+  emitted only once `min_questions` (6) KNOWN diagnostic readings exist; before
+  that the board shows "N of at least 6 readings before any explanation is
+  shown" and what was heard. The opener ranks nothing. Verified live: hidden
+  after turn 1, first shown after turn 6.
+- The retry reading for the pending question now goes through the same quote
+  rule and second reading as every other claim. Before, it could force a
+  reading of the wrong sentence (the opener about ownership was recorded as
+  "information lives in people's heads"). An unanswered question is recorded
+  as unknown and the reply moves on without claiming the visitor was unsure.
