@@ -1,0 +1,17 @@
+# Packaging for the ACH engine only. `engine/` is the generic part of this
+# repository (Heuer's competing hypotheses, information gain selection, the
+# deterministic controller); other services install it pinned to a commit so
+# one arithmetic serves every front. The FastAPI app under app/ is NOT packaged.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ach-engine"
+version = "1.0.0"
+description = "Analysis of Competing Hypotheses engine: catalogue, inference, selection, controller"
+requires-python = ">=3.12"
+dependencies = ["pyyaml>=6.0"]
+
+[tool.setuptools]
+packages = ["engine"]
