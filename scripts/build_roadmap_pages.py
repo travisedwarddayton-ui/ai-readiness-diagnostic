@@ -405,8 +405,10 @@ def index_page(cat) -> str:
     b.append(aside(None))
     b.append("</div></div>")
 
+    # The title is the one the SEO pass of 2026-09-05 put on the deployed page
+    # by hand; carried here so a regeneration cannot revert it.
     return chrome(
-        "The data roadmap · Realtime Data",
+        "Data roadmap: five phases before AI pays off · Realtime Data",
         "Five phases in the order they have to happen, free. The ladder is the same for "
         "everyone; where you are on it is not.",
         "https://realtimedata.ai/roadmap",
